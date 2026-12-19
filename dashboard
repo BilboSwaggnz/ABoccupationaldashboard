@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Alberta Job Market &amp; Career Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700">
+
+  <!-- HEADER & TOOLBAR -->
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5 mb-6">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/20 border border-brand-400/30 text-brand-200 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Alberta Occupations &bull; CSV-Driven Explorer
+            </span>
+            <span id="sourceStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200 text-xs font-medium">
+              Loading data...
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+            Alberta Job Market &amp; Career Explorer
+          </h1>
+          <p class="text-slate-400 text-sm sm:text-base mt-1.5 max-w-3xl">
+            Maps <strong class="text-slate-200">Col A</strong> (Sector) &rarr; <strong class="text-slate-200">Col B</strong> (Career) &rarr; <strong class="text-slate-200">Col C</strong> (Final Position), with <strong class="text-slate-200">Cols D–J</strong> details and one-click Alberta job searches.
+          </p>
+          <p id="sourceDetailText" class="text-xs text-slate-400 mt-2 truncate"></p>
+        </div>
+
+        <!-- Source Controls -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="reloadLocalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Reload data.csv
+          </button>
+          <button id="switchSourceBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Switch Source
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Upload CSV
+            <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
+          </label>
+          <button id="downloadTemplateBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Download sample data.csv template
+          </button>
+        </div>
+      </div>
+
+      <!-- DYNAMIC KPI STRIP -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Total Positions</div>
+          <div id="kpiPositions" class="text-2xl sm:text-3xl font-extrabold text-white">0</div>
+          <p id="kpiPositionsSub" class="text-xs text-slate-400 mt-1">From mapped rows</p>
+        </div>
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Sectors (Col A)</div>
+          <div id="kpiSectors" class="text-2xl sm:text-3xl font-extrabold text-white">0</div>
+          <p class="text-xs text-slate-400 mt-1">Top-level categories</p>
+        </div>
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Careers (Col B)</div>
+          <div id="kpiCareers" class="text-2xl sm:text-3xl font-extrabold text-white">0</div>
+          <p class="text-xs text-slate-400 mt-1">Career pathways</p>
+        </div>
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Demand / Forecast</div>
+          <div id="kpiDemand" class="text-sm sm:text-base font-bold text-emerald-300 mt-1 leading-snug">&mdash;</div>
+          <p id="kpiDemandSub" class="text-xs text-slate-400 mt-1">Computed from Col D/E</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- GITHUB PAGES & CSV SETUP BANNER -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+      <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <span class="font-bold text-slate-900">GitHub Pages Setup:</span>
+            Upload <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-xs">data.csv</code> right next to <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-xs">index.html</code> in your repository. Opening <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-xs">index.html</code> directly via <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-xs">file://</code> blocks <code class="font-mono text-xs">fetch()</code> in most browsers—use <strong>GitHub Pages</strong> or a local server (e.g. VS Code Live Server / <code class="font-mono text-xs">python -m http.server</code>).
+          </div>
+        </div>
+        <button id="toggleBannerBtn" type="button" class="text-xs font-semibold text-brand-600 hover:text-brand-700 shrink-0 cursor-pointer">
+          Column Guide &darr;
+        </button>
+      </div>
+      <div id="columnGuidePanel" class="hidden px-5 pb-4 pt-2 border-t border-slate-100 bg-slate-50/70 text-xs text-slate-600 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <div><strong class="text-slate-900">Col A:</strong> Sector</div>
+        <div><strong class="text-slate-900">Col B:</strong> Career</div>
+        <div><strong class="text-slate-900">Col C:</strong> Final Position (falls back to B)</div>
+        <div><strong class="text-slate-900">Cols D–F:</strong> Demand, Outlook, Education</div>
+        <div><strong class="text-slate-900">Cols G–J:</strong> Strength, Wage, Salary, Notes</div>
+      </div>
+    </section>
+
+    <!-- ALERT / STATUS MESSAGE (NO alert()) -->
+    <div id="statusAlert" class="hidden rounded-2xl border px-4 py-3 text-sm flex items-center justify-between gap-3">
+      <span id="statusAlertText"></span>
+      <button id="dismissAlertBtn" type="button" class="text-xs font-semibold underline cursor-pointer">Dismiss</button>
+    </div>
+
+    <!-- SEARCH, CAREER & SORT CONTROLS -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-5 relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search Sector, Career, Position, or Cols D–J..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+        </div>
+
+        <div class="md:col-span-4">
+          <select id="careerSelect" aria-label="Filter by Career" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 cursor-pointer">
+            <option value="All Careers">All Careers (Col B)</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-3">
+          <select id="sortSelect" aria-label="Sort positions" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 cursor-pointer">
+            <option value="sector">Sort: Sector &rarr; Career &rarr; Position</option>
+            <option value="alpha">Sort: Position (A–Z)</option>
+            <option value="salary-desc">Sort: Highest Salary (Col I/J)</option>
+            <option value="demand">Sort: Strongest Demand (Col D)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Sector Filter Pills -->
+      <div id="sectorFilterBar" class="flex flex-wrap items-center gap-2"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1 border-t border-slate-100">
+        <span id="resultsCount">Loading positions...</span>
+        <button id="resetFiltersBtn" type="button" class="hidden text-brand-600 hover:text-brand-700 font-semibold cursor-pointer">
+          Reset all filters
+        </button>
+      </div>
+    </section>
+
+    <!-- CARDS GRID -->
+    <section id="positionsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></section>
+
+    <!-- EMPTY STATE -->
+    <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+      <p class="text-slate-800 font-bold text-base">No matching positions found</p>
+      <p class="text-slate-500 text-sm mt-1">Try clearing your search box or selecting All Sectors / All Careers.</p>
+      <button id="emptyResetBtn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer">
+        Reset Filters
+      </button>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Alberta Job Market &amp; Career Explorer &bull; Dynamic A–J CSV Loader</span>
+      <span>Job board buttons open live Alberta searches for the selected position title.</span>
+    </div>
+  </footer>
+
+  <!-- DETAIL MODAL -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="min-h-screen px-3 sm:px-6 py-6 flex items-start justify-center">
+      <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+        <div class="bg-slate-900 text-white px-6 py-5 flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <div id="modalHierarchy" class="text-xs font-semibold text-brand-200 mb-1.5 break-words"></div>
+            <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold text-white leading-tight"></h2>
+          </div>
+          <button id="closeModalBtn" type="button" aria-label="Close modal" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+          <!-- Mapped A–C Summary -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Col A &bull; Sector</div>
+              <div id="modalSector" class="text-sm font-bold text-slate-900 mt-0.5"></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Col B &bull; Career</div>
+              <div id="modalCareer" class="text-sm font-bold text-slate-900 mt-0.5"></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200/80">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-brand-600">Col C &bull; Position</div>
+              <div id="modalPosition" class="text-sm font-bold text-brand-900 mt-0.5"></div>
+            </div>
+          </div>
+
+          <!-- Columns D–J -->
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Columns D–J Details</h3>
+            <div id="modalFieldsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- One-Click Alberta Job Searches -->
+          <div class="pt-4 border-t border-slate-200">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Search Live Alberta Job Postings</h3>
+            <div id="modalJobLinks" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOURCE SWITCHER & PASTE FALLBACK MODAL -->
+  <div id="sourceModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="sourceModalTitle">
+    <div class="min-h-screen px-3 sm:px-6 py-6 flex items-start justify-center">
+      <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 id="sourceModalTitle" class="text-lg font-bold text-slate-900">Data Source &amp; Manual CSV Fallback</h2>
+            <p class="text-xs text-slate-500">Load from ./data.csv, a Google Sheet CSV URL, or paste raw CSV text.</p>
+          </div>
+          <button id="closeSourceModalBtn" type="button" aria-label="Close source modal" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <div>
+            <label for="sheetUrlInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Published Google Sheet CSV URL
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="sheetUrlInput" type="url" class="flex-grow rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+              <button id="loadSheetUrlBtn" type="button" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shrink-0 cursor-pointer">
+                Load URL
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="pasteCsvTextarea" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Or Paste CSV Data (Columns A–J)
+            </label>
+            <textarea id="pasteCsvTextarea" rows="6" placeholder="Sector,Career,Position,Demand,Outlook,Education,Strength,Wage,Salary,Notes" class="w-full rounded-xl border border-slate-200 p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"></textarea>
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <button id="tryLocalAgainBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+                Try ./data.csv
+              </button>
+              <button id="applyPastedCsvBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+                Load Pasted CSV
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const LOCAL_CSV_PATH = './data.csv';
+      const DEFAULT_SHEET_CSV_URL =
+        'https://docs.google.com/spreadsheets/d/e/2PACX-1vSrAV40Yoh8S1bq734J7wtbisVEKreuEDYHalDrYtSKMoMpL271spsCsRJeTS55Y3GJo-g4hpGoT72S/pub?output=csv';
+
+      const DEFAULT_DJ_LABELS = [
+        '3-Year Demand (Col D)',
+        '5-Year Outlook (Col E)',
+        'Minimum Education (Col F)',
+        'Physical Strength (Col G)',
+        'Average Wage (Col H)',
+        'Average Salary (Col I)',
+        'Notes / Credentials (Col J)'
+      ];
+
+      // Compact fallback template so the app is immediately usable even offline/file://
+      const SAMPLE_CSV_TEMPLATE = [
+        'Sector,Career,Position,3-Year Forecast,5-Year Forecast,Minimum Education,Physical Strength,Average Wage,Average Salary,Notes',
+        'Health Care,Registered Nurse,Emergency Room RN,Hot Job Market,Above avg,4 years post-secondary,Lift up to 20 kg,$47.38,$88,500,CRNA registration & acute care experience',
+        'Health Care,Medical Administration,Medical Office Assistant,Hot Job Market,Below avg,1 year post-secondary,Lift up to 10 kg,$27.55,$50,562,AHCIP billing & EMR familiarity',
+        'Skilled Trades,Electrical,Industrial Electrician (Red Seal),Hot Job Market,Above avg,Apprenticeship,Lift over 20 kg,$44.50,$96,000,AIT Red Seal & PLC troubleshooting',
+        'Skilled Trades,Heavy Equipment,Heavy-Duty Equipment Technician,Hot Job Market,Above avg,Apprenticeship,Lift over 20 kg,$45.00,$98,000,Field service & hydraulics across AB',
+        'Technology,Software Development,Full-Stack Developer,Balanced Job Market,Above avg,2-4 years post-secondary,Lift up to 5 kg,$53.11,$109,877,Cloud & API experience in Calgary/Edmonton',
+        'Business & Finance,Accounting,Accounting Technician,Balanced Job Market,Above avg,High school / Diploma,Lift up to 5 kg,$29.84,$52,450,Full-cycle bookkeeping & payroll'
+      ].join('\n');
+
+      const state = {
+        rows: [],
+        djLabels: [...DEFAULT_DJ_LABELS],
+        sourceLabel: '',
+        sheetUrl: DEFAULT_SHEET_CSV_URL,
+        sector: 'All Sectors',
+        career: 'All Careers',
+        search: '',
+        sort: 'sector',
+        bannerOpen: false
+      };
+
+      const els = {
+        sourceStatusBadge: document.getElementById('sourceStatusBadge'),
+        sourceDetailText: document.getElementById('sourceDetailText'),
+        reloadLocalBtn: document.getElementById('reloadLocalBtn'),
+        switchSourceBtn: document.getElementById('switchSourceBtn'),
+        csvFileInput: document.getElementById('csvFileInput'),
+        downloadTemplateBtn: document.getElementById('downloadTemplateBtn'),
+
+        kpiPositions: document.getElementById('kpiPositions'),
+        kpiPositionsSub: document.getElementById('kpiPositionsSub'),
+        kpiSectors: document.getElementById('kpiSectors'),
+        kpiCareers: document.getElementById('kpiCareers'),
+        kpiDemand: document.getElementById('kpiDemand'),
+        kpiDemandSub: document.getElementById('kpiDemandSub'),
+
+        toggleBannerBtn: document.getElementById('toggleBannerBtn'),
+        columnGuidePanel: document.getElementById('columnGuidePanel'),
+        statusAlert: document.getElementById('statusAlert'),
+        statusAlertText: document.getElementById('statusAlertText'),
+        dismissAlertBtn: document.getElementById('dismissAlertBtn'),
+
+        searchInput: document.getElementById('searchInput'),
+        careerSelect: document.getElementById('careerSelect'),
+        sortSelect: document.getElementById('sortSelect'),
+        sectorFilterBar: document.getElementById('sectorFilterBar'),
+        resultsCount: document.getElementById('resultsCount'),
+        resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+        positionsGrid: document.getElementById('positionsGrid'),
+        emptyState: document.getElementById('emptyState'),
+        emptyResetBtn: document.getElementById('emptyResetBtn'),
+
+        detailModal: document.getElementById('detailModal'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        modalHierarchy: document.getElementById('modalHierarchy'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalSector: document.getElementById('modalSector'),
+        modalCareer: document.getElementById('modalCareer'),
+        modalPosition: document.getElementById('modalPosition'),
+        modalFieldsGrid: document.getElementById('modalFieldsGrid'),
+        modalJobLinks: document.getElementById('modalJobLinks'),
+
+        sourceModal: document.getElementById('sourceModal'),
+        closeSourceModalBtn: document.getElementById('closeSourceModalBtn'),
+        sheetUrlInput: document.getElementById('sheetUrlInput'),
+        loadSheetUrlBtn: document.getElementById('loadSheetUrlBtn'),
+        pasteCsvTextarea: document.getElementById('pasteCsvTextarea'),
+        tryLocalAgainBtn: document.getElementById('tryLocalAgainBtn'),
+        applyPastedCsvBtn: document.getElementById('applyPastedCsvBtn')
+      };
+
+      // ==========================================
+      // RFC-4180 CSV PARSER
+      // ==========================================
+      function parseRFC4180(text) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+        const clean = String(text || '').replace(/^\uFEFF/, '');
+
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field.trim());
+              field = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          rows.push(row);
+        }
+        return rows.filter(r => r.some(cell => cell !== ''));
+      }
+
+      function looksLikeHeader(firstRow) {
+        const joined = firstRow.slice(0, 4).join(' ').toLowerCase();
+        return (
+          joined.includes('sector') ||
+          joined.includes('category') ||
+          joined.includes('career') ||
+          joined.includes('occupation') ||
+          joined.includes('position')
+        );
+      }
+
+      function mapRowsAJ(csvText) {
+        const parsed = parseRFC4180(csvText);
+        if (!parsed.length) return { rows: [], djLabels: [...DEFAULT_DJ_LABELS] };
+
+        let startIdx = 0;
+        let djLabels = [...DEFAULT_DJ_LABELS];
+
+        if (looksLikeHeader(parsed[0])) {
+          startIdx = 1;
+          for (let c = 3; c < 10; c++) {
+            const h = (parsed[0][c] || '').trim();
+            if (h) djLabels[c - 3] = h;
+          }
+        }
+
+        const mapped = [];
+        for (let i = startIdx; i < parsed.length; i++) {
+          const cols = parsed[i];
+          const sector = cols[0] || 'Uncategorized';
+          const career = cols[1] || 'General Career';
+          const position = cols[2] || career;
+          const details = [];
+          for (let c = 3; c < 10; c++) {
+            details.push(cols[c] || '');
+          }
+          if (!cols[0] && !cols[1] && !cols[2]) continue;
+          mapped.push({
+            id: `${i}-${position}`,
+            sector,
+            career,
+            position,
+            details,
+            salaryNum: parseSalaryNumber(details[5] || details[4] || ''),
+            demandScore: scoreDemand(details[0] || '')
+          });
+        }
+        return { rows: mapped, djLabels };
+      }
+
+      function parseSalaryNumber(val) {
+        const matches = String(val || '').match(/[\d,]+(\.\d+)?/g);
+        if (!matches) return 0;
+        const nums = matches.map(m => parseFloat(m.replace(/,/g, ''))).filter(n => !Number.isNaN(n));
+        if (!nums.length) return 0;
+        const maxVal = Math.max(...nums);
+        return maxVal < 250 ? maxVal * 2000 : maxVal;
+      }
+
+      function scoreDemand(val) {
+        const v = String(val || '').toLowerCase();
+        if (v.includes('hot') || v.includes('very high') || v.includes('high')) return 3;
+        if (v.includes('warm') || v.includes('balanced') || v.includes('above')) return 2;
+        if (v.includes('cool') || v.includes('cold')) return 1;
+        return 0;
+      }
+
+      // ==========================================
+      // DATA LOADING (LOCAL ./data.csv -> SHEET -> FALLBACK)
+      // ==========================================
+      function showAlert(message, tone = 'amber') {
+        const tones = {
+          amber: 'bg-amber-50 border-amber-200 text-amber-900',
+          emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+          rose: 'bg-rose-50 border-rose-200 text-rose-900'
+        };
+        els.statusAlert.className = `rounded-2xl border px-4 py-3 text-sm flex items-center justify-between gap-3 ${tones[tone] || tones.amber}`;
+        els.statusAlertText.textContent = message;
+        els.statusAlert.classList.remove('hidden');
+      }
+
+      function setSourceStatus(badgeText, detailText, tone = 'slate') {
+        const styles = {
+          emerald: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200',
+          sky: 'bg-sky-500/20 border-sky-400/40 text-sky-200',
+          amber: 'bg-amber-500/20 border-amber-400/40 text-amber-200',
+          slate: 'bg-slate-800 border-slate-700 text-slate-200'
+        };
+        els.sourceStatusBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium ${styles[tone] || styles.slate}`;
+        els.sourceStatusBadge.textContent = badgeText;
+        els.sourceDetailText.textContent = detailText;
+      }
+
+      function applyLoadedCsv(csvText, label, detail, tone) {
+        const { rows, djLabels } = mapRowsAJ(csvText);
+        if (!rows.length) {
+          showAlert('CSV loaded, but no valid occupation rows were found in Columns A–C.', 'rose');
+          return false;
+        }
+        state.rows = rows;
+        state.djLabels = djLabels;
+        state.sourceLabel = label;
+        state.sector = 'All Sectors';
+        state.career = 'All Careers';
+        setSourceStatus(label, detail, tone);
+        renderKPIs();
+        renderSectorFilters();
+        renderCareerSelect();
+        renderPositions();
+        return true;
+      }
+
+      async function fetchCsv(url) {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.text();
+      }
+
+      async function loadLocalThenSheet(forceLocalOnly = false) {
+        setSourceStatus('Checking ./data.csv...', 'Attempting to load local ./data.csv beside index.html', 'slate');
+        try {
+          const text = await fetchCsv(LOCAL_CSV_PATH);
+          if (applyLoadedCsv(text, 'Source: ./data.csv', 'Loaded local repository CSV (zero CORS/publish issues).', 'emerald')) {
+            els.statusAlert.classList.add('hidden');
+            return;
+          }
+        } catch (err) {
+          if (forceLocalOnly) {
+            showAlert(`Could not load ./data.csv (${err.message}). On GitHub Pages, upload data.csv next to index.html.`, 'amber');
+          }
+        }
+
+        if (forceLocalOnly) return;
+
+        setSourceStatus('Trying Google Sheet CSV...', `Fallback: ${state.sheetUrl}`, 'sky');
+        try {
+          const text = await fetchCsv(state.sheetUrl);
+          if (applyLoadedCsv(text, 'Source: Google Sheet CSV', `Loaded from ${state.sheetUrl}`, 'sky')) {
+            showAlert('Loaded from Google Sheet CSV fallback. Upload data.csv beside index.html for instant local GitHub Pages loading.', 'amber');
+            return;
+          }
+        } catch (err) {
+          // Final fallback: built-in sample template
+        }
+
+        applyLoadedCsv(
+          SAMPLE_CSV_TEMPLATE,
+          'Source: Sample Template',
+          'Could not fetch ./data.csv or Google Sheet CSV (common on file:// or offline). Showing sample A–J data.',
+          'amber'
+        );
+        showAlert('Showing built-in sample data. Use "Upload CSV", "Switch Source", or host on GitHub Pages with data.csv.', 'amber');
+      }
+
+      // ==========================================
+      // RENDERING
+      // ==========================================
+      function renderKPIs() {
+        const sectors = new Set(state.rows.map(r => r.sector));
+        const careers = new Set(state.rows.map(r => `${r.sector}::${r.career}`));
+
+        const counts = { hot: 0, balanced: 0, cool: 0 };
+        state.rows.forEach(r => {
+          const d = (r.details[0] || '').toLowerCase();
+          if (d.includes('hot') || d.includes('high')) counts.hot++;
+          else if (d.includes('cool') || d.includes('cold')) counts.cool++;
+          else if (d) counts.balanced++;
+        });
+
+        els.kpiPositions.textContent = String(state.rows.length);
+        els.kpiPositionsSub.textContent = `${state.sourceLabel || 'Mapped rows'}`;
+        els.kpiSectors.textContent = String(sectors.size);
+        els.kpiCareers.textContent = String(careers.size);
+        els.kpiDemand.textContent = `${counts.hot} Hot / ${counts.balanced} Bal / ${counts.cool} Cool`;
+        els.kpiDemandSub.textContent = 'Forecast breakdown from Col D';
+      }
+
+      function renderSectorFilters() {
+        const sectors = ['All Sectors', ...Array.from(new Set(state.rows.map(r => r.sector))).sort((a, b) => a.localeCompare(b))];
+        els.sectorFilterBar.innerHTML = '';
+
+        sectors.forEach(sec => {
+          const active = state.sector === sec;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = sec;
+          btn.className = `px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+            active
+              ? 'bg-slate-900 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          }`;
+          btn.addEventListener('click', () => {
+            state.sector = sec;
+            state.career = 'All Careers';
+            renderSectorFilters();
+            renderCareerSelect();
+            renderPositions();
+          });
+          els.sectorFilterBar.appendChild(btn);
+        });
+      }
+
+      function renderCareerSelect() {
+        const scoped = state.sector === 'All Sectors'
+          ? state.rows
+          : state.rows.filter(r => r.sector === state.sector);
+        const careers = Array.from(new Set(scoped.map(r => r.career))).sort((a, b) => a.localeCompare(b));
+
+        els.careerSelect.innerHTML = '<option value="All Careers">All Careers (Col B)</option>';
+        careers.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          if (c === state.career) opt.selected = true;
+          els.careerSelect.appendChild(opt);
+        });
+      }
+
+      function getFilteredRows() {
+        const q = state.search.trim().toLowerCase();
+        const filtered = state.rows.filter(r => {
+          if (state.sector !== 'All Sectors' && r.sector !== state.sector) return false;
+          if (state.career !== 'All Careers' && r.career !== state.career) return false;
+          if (!q) return true;
+          const hay = [r.sector, r.career, r.position, ...r.details].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (state.sort === 'alpha') {
+          filtered.sort((a, b) => a.position.localeCompare(b.position));
+        } else if (state.sort === 'salary-desc') {
+          filtered.sort((a, b) => b.salaryNum - a.salaryNum);
+        } else if (state.sort === 'demand') {
+          filtered.sort((a, b) => (b.demandScore - a.demandScore) || a.position.localeCompare(b.position));
+        } else {
+          filtered.sort((a, b) =>
+            a.sector.localeCompare(b.sector) ||
+            a.career.localeCompare(b.career) ||
+            a.position.localeCompare(b.position)
+          );
+        }
+        return filtered;
+      }
+
+      function renderPositions() {
+        const list = getFilteredRows();
+        els.positionsGrid.innerHTML = '';
+
+        const filteredActive =
+          state.sector !== 'All Sectors' ||
+          state.career !== 'All Careers' ||
+          state.search.trim() !== '';
+
+        els.resetFiltersBtn.classList.toggle('hidden', !filteredActive);
+        els.resultsCount.textContent = `Showing ${list.length} of ${state.rows.length} positions`;
+
+        if (!list.length) {
+          els.emptyState.classList.remove('hidden');
+          return;
+        }
+        els.emptyState.classList.add('hidden');
+
+        list.forEach(item => {
+          const card = document.createElement('article');
+          card.className = 'bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-brand-300 transition p-5 flex flex-col justify-between cursor-pointer group';
+          card.tabIndex = 0;
+          card.setAttribute('role', 'button');
+
+          const demand = item.details[0] || 'Forecast N/A';
+          const edu = item.details[2] || 'Education N/A';
+          const wage = item.details[4] || '';
+          const salary = item.details[5] || '';
+
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 truncate">${escapeHtml(item.sector)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 shrink-0">${escapeHtml(demand)}</span>
+              </div>
+              <div class="text-xs font-medium text-slate-500 mb-1 truncate">Career: ${escapeHtml(item.career)}</div>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">${escapeHtml(item.position)}</h3>
+
+              <div class="mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500">${escapeHtml(state.djLabels[4] || 'Wage')}:</span>
+                  <span class="font-bold text-slate-900">${escapeHtml(wage || 'N/A')}</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500">${escapeHtml(state.djLabels[5] || 'Salary')}:</span>
+                  <span class="font-bold text-emerald-700">${escapeHtml(salary || 'N/A')}</span>
+                </div>
+              </div>
+
+              <p class="mt-3 text-xs text-slate-600 line-clamp-2">
+                <strong class="text-slate-800">Education:</strong> ${escapeHtml(edu)}
+              </p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brand-600">
+              <span>Inspect Cols A–J &amp; Job Links</span>
+              <span>&rarr;</span>
+            </div>
+          `;
+
+          const open = () => openDetailModal(item);
+          card.addEventListener('click', open);
+          card.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              open();
+            }
+          });
+          els.positionsGrid.appendChild(card);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function openDetailModal(item) {
+        els.modalHierarchy.textContent = `${item.sector} > ${item.career} > ${item.position}`;
+        els.modalTitle.textContent = item.position;
+        els.modalSector.textContent = item.sector;
+        els.modalCareer.textContent = item.career;
+        els.modalPosition.textContent = item.position;
+
+        els.modalFieldsGrid.innerHTML = '';
+        for (let i = 0; i < 7; i++) {
+          const label = state.djLabels[i] || DEFAULT_DJ_LABELS[i];
+          const val = item.details[i] || '—';
+          const box = document.createElement('div');
+          box.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200/80';
+          box.innerHTML = `
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(label)}</div>
+            <div class="text-sm font-semibold text-slate-800 mt-1 whitespace-pre-wrap">${escapeHtml(val)}</div>
+          `;
+          els.modalFieldsGrid.appendChild(box);
+        }
+
+        const q = encodeURIComponent(item.position);
+        const loc = encodeURIComponent('Alberta, Canada');
+        const boards = [
+          { name: 'Indeed AB', url: `https://ca.indeed.com/jobs?q=${q}&l=${loc}` },
+          { name: 'LinkedIn', url: `https://www.linkedin.com/jobs/search/?keywords=${q}&location=${loc}` },
+          { name: 'Glassdoor', url: `https://www.glassdoor.ca/Job/alberta-${encodeURIComponent(item.position.toLowerCase().replace(/\s+/g, '-'))}-jobs-SRCH_IL.0,7_IS3546.htm` },
+          { name: 'Job Bank', url: `https://www.jobbank.gc.ca/jobsearch/jobsearch?searchstring=${q}&locationstring=Alberta` },
+          { name: 'Google Jobs', url: `https://www.google.com/search?q=${encodeURIComponent(item.position + ' jobs Alberta')}` }
+        ];
+
+        els.modalJobLinks.innerHTML = '';
+        boards.forEach(b => {
+          const a = document.createElement('a');
+          a.href = b.url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold border border-brand-200/70 transition';
+          a.textContent = `${b.name} ↗`;
+          els.modalJobLinks.appendChild(a);
+        });
+
+        els.detailModal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+      }
+
+      function closeDetailModal() {
+        els.detailModal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
+
+      function openSourceModal() {
+        els.sheetUrlInput.value = state.sheetUrl;
+        els.sourceModal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+      }
+
+      function closeSourceModal() {
+        els.sourceModal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
+
+      function downloadTemplateCsv() {
+        const blob = new Blob([SAMPLE_CSV_TEMPLATE], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'data.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function bindEvents() {
+        els.reloadLocalBtn.addEventListener('click', () => loadLocalThenSheet(true));
+        els.switchSourceBtn.addEventListener('click', openSourceModal);
+        els.closeSourceModalBtn.addEventListener('click', closeSourceModal);
+        els.sourceModal.addEventListener('click', e => {
+          if (e.target === els.sourceModal) closeSourceModal();
+        });
+
+        els.downloadTemplateBtn.addEventListener('click', downloadTemplateCsv);
+
+        els.csvFileInput.addEventListener('change', async e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const text = await file.text();
+          if (applyLoadedCsv(text, `Source: Uploaded (${file.name})`, `Loaded local file ${file.name}`, 'emerald')) {
+            els.statusAlert.classList.add('hidden');
+          }
+          e.target.value = '';
+        });
+
+        els.loadSheetUrlBtn.addEventListener('click', async () => {
+          const url = els.sheetUrlInput.value.trim();
+          if (!url) return;
+          state.sheetUrl = url;
+          closeSourceModal();
+          setSourceStatus('Loading URL...', url, 'sky');
+          try {
+            const text = await fetchCsv(url);
+            if (applyLoadedCsv(text, 'Source: Google Sheet CSV', `Loaded from ${url}`, 'sky')) {
+              els.statusAlert.classList.add('hidden');
+            }
+          } catch (err) {
+            showAlert(`Could not fetch Google Sheet URL (${err.message}). Verify it is published as CSV or upload data.csv.`, 'rose');
+          }
+        });
+
+        els.tryLocalAgainBtn.addEventListener('click', () => {
+          closeSourceModal();
+          loadLocalThenSheet(true);
+        });
+
+        els.applyPastedCsvBtn.addEventListener('click', () => {
+          const text = els.pasteCsvTextarea.value.trim();
+          if (!text) return;
+          if (applyLoadedCsv(text, 'Source: Pasted CSV', 'Loaded manually pasted CSV data.', 'emerald')) {
+            els.statusAlert.classList.add('hidden');
+            closeSourceModal();
+          }
+        });
+
+        els.toggleBannerBtn.addEventListener('click', () => {
+          state.bannerOpen = !state.bannerOpen;
+          els.columnGuidePanel.classList.toggle('hidden', !state.bannerOpen);
+          els.toggleBannerBtn.innerHTML = state.bannerOpen ? 'Column Guide &uarr;' : 'Column Guide &darr;';
+        });
+
+        els.dismissAlertBtn.addEventListener('click', () => els.statusAlert.classList.add('hidden'));
+
+        els.searchInput.addEventListener('input', e => {
+          state.search = e.target.value;
+          renderPositions();
+        });
+
+        els.careerSelect.addEventListener('change', e => {
+          state.career = e.target.value;
+          renderPositions();
+        });
+
+        els.sortSelect.addEventListener('change', e => {
+          state.sort = e.target.value;
+          renderPositions();
+        });
+
+        const resetAll = () => {
+          state.sector = 'All Sectors';
+          state.career = 'All Careers';
+          state.search = '';
+          els.searchInput.value = '';
+          renderSectorFilters();
+          renderCareerSelect();
+          renderPositions();
+        };
+        els.resetFiltersBtn.addEventListener('click', resetAll);
+        els.emptyResetBtn.addEventListener('click', resetAll);
+
+        els.closeModalBtn.addEventListener('click', closeDetailModal);
+        els.detailModal.addEventListener('click', e => {
+          if (e.target === els.detailModal) closeDetailModal();
+        });
+
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            if (!els.detailModal.classList.contains('hidden')) closeDetailModal();
+            if (!els.sourceModal.classList.contains('hidden')) closeSourceModal();
+          }
+        });
+      }
+
+      bindEvents();
+      loadLocalThenSheet(false);
+    })();
+  </script>
+</body>
+</html>
