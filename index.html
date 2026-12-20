@@ -34,168 +34,251 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700">
 
-  <!-- HEADER & TOOLBAR -->
+  <!-- STICKY TOP NAVIGATION BAR -->
+  <nav class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md text-white border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand / Home Trigger -->
+      <button id="navBrandHomeBtn" type="button" class="flex items-center gap-2.5 text-left group cursor-pointer min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 group-hover:bg-brand-500 flex items-center justify-center shrink-0 transition shadow-sm">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+            Alberta Career Explorer
+          </div>
+          <div id="navDataStatus" class="text-[11px] text-slate-400 truncate">
+            Loading dataset...
+          </div>
+        </div>
+      </button>
+
+      <!-- 4 Top Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="homeBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700/90 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          <svg class="w-4 h-4 text-brand-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5" />
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button id="sourcesBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700/90 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Sources</span>
+        </button>
+
+        <button id="reloadDataBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">Reload Data</span>
+        </button>
+
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700/90 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0l-4 4m4-4l4 4" />
+          </svg>
+          <span class="hidden sm:inline">Upload CSV</span>
+          <input id="csvFileInput" type="file" accept=".csv,.txt,text/csv" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </nav>
+
+  <!-- DARK HERO HEADER & DYNAMIC TOP 4 KPI TILES -->
   <header class="bg-slate-900 text-white border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5 mb-6">
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2 mb-3">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/20 border border-brand-400/30 text-brand-200 text-xs font-semibold">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              Alberta Occupations &bull; Sector Drill-Down &amp; Chained Sort
-            </span>
-            <span id="sourceStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200 text-xs font-medium">
-              Loading data...
-            </span>
-          </div>
-          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
-            Alberta Job Market &amp; Career Explorer
-          </h1>
-          <p class="text-slate-400 text-sm sm:text-base mt-1.5 max-w-3xl">
-            Browse <strong class="text-slate-200">Sector tiles (Col A)</strong>, drill into <strong class="text-slate-200">Careers (Col B) &amp; Positions (Col C)</strong>, chain multiple sort priorities, and inspect <strong class="text-slate-200">Cols D–J</strong> (Col E demand primary, fallback to D).
-          </p>
-          <p id="sourceDetailText" class="text-xs text-slate-400 mt-2 truncate"></p>
+      <div class="mb-6">
+        <div class="flex flex-wrap items-center gap-2 mb-2.5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/20 border border-brand-400/30 text-brand-200 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Alberta Occupations Explorer
+          </span>
+          <span id="sourceBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium">
+            Connecting...
+          </span>
         </div>
-
-        <!-- Source Controls -->
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button id="reloadLocalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
-            Reload data.csv
-          </button>
-          <button id="switchSourceBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
-            Switch Source
-          </button>
-          <label class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
-            Upload CSV
-            <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
-          </label>
-          <button id="downloadTemplateBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
-            Download sample data.csv template
-          </button>
-        </div>
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+          Alberta Job Market &amp; Career Explorer
+        </h1>
+        <p class="text-slate-400 text-sm sm:text-base mt-1.5 max-w-3xl">
+          Explore Alberta sectors, drill into career pathways and positions, compare minimum education requirements and salaries, and search live provincial job boards.
+        </p>
       </div>
 
-      <!-- DYNAMIC KPI STRIP -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Sectors (Col A)</div>
-          <div id="kpiSectors" class="text-2xl sm:text-3xl font-extrabold text-white">0</div>
-          <p class="text-xs text-slate-400 mt-1">Top-level tiles</p>
-        </div>
-        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Careers (Col B)</div>
-          <div id="kpiCareers" class="text-2xl sm:text-3xl font-extrabold text-white">0</div>
-          <p class="text-xs text-slate-400 mt-1">Career pathways</p>
-        </div>
-        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Positions (Col C)</div>
+      <!-- DYNAMIC 4 SUMMARY KPI TILES -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- Tile 1: Total Positions -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Total Positions</div>
           <div id="kpiPositions" class="text-2xl sm:text-3xl font-extrabold text-white">0</div>
-          <p id="kpiPositionsSub" class="text-xs text-slate-400 mt-1">From mapped rows</p>
+          <p id="kpiPositionsSub" class="text-xs text-slate-400 mt-1.5">Across all sectors</p>
         </div>
-        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Demand (Col E &rarr; D)</div>
-          <div id="kpiDemand" class="text-sm sm:text-base font-bold text-emerald-300 mt-1 leading-snug">&mdash;</div>
-          <p id="kpiDemandSub" class="text-xs text-slate-400 mt-1">Hot / Warm / Bal / Cool / Cold</p>
+
+        <!-- Tile 2: Sectors (Home) OR Selected Sector Name (Drill-Down) -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div id="kpiSectorLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sectors</div>
+          <div id="kpiSectorValue" class="text-2xl sm:text-3xl font-extrabold text-white leading-tight break-words">0</div>
+          <p id="kpiSectorSub" class="text-xs text-slate-400 mt-1.5">All Alberta sectors</p>
+        </div>
+
+        <!-- Tile 3: Careers -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Careers</div>
+          <div id="kpiCareers" class="text-2xl sm:text-3xl font-extrabold text-white">0</div>
+          <p id="kpiCareersSub" class="text-xs text-slate-400 mt-1.5">Unique career pathways</p>
+        </div>
+
+        <!-- Tile 4: Average Salary & Hourly Wage -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Average Salary</div>
+          <div id="kpiAvgSalary" class="text-2xl sm:text-3xl font-extrabold text-emerald-300">N/A</div>
+          <p id="kpiAvgWage" class="text-xs text-slate-400 mt-1.5">Avg. hourly wage: N/A</p>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTENT -->
+  <!-- MAIN WORKSPACE -->
   <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-    <!-- COLLAPSIBLE SETUP & COLUMN GUIDE -->
-    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-      <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-start gap-3">
-          <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 mt-0.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="16" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>
-          </div>
-          <div class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            <span class="font-bold text-slate-900">GitHub Pages Tip:</span>
-            Keep <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-xs">data.csv</code> right next to <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-xs">index.html</code>. If <code class="font-mono text-xs">file://</code> blocks <code class="font-mono text-xs">fetch()</code>, it automatically falls back to Google Sheets CSV or your upload/paste options.
-          </div>
-        </div>
-        <button id="toggleBannerBtn" type="button" class="text-xs font-semibold text-brand-600 hover:text-brand-700 shrink-0 cursor-pointer">
-          Column Guide &darr;
-        </button>
-      </div>
-      <div id="columnGuidePanel" class="hidden px-5 pb-4 pt-2 border-t border-slate-100 bg-slate-50/70 text-xs text-slate-600 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-        <div><strong class="text-slate-900">Col A:</strong> Sector (Tiles)</div>
-        <div><strong class="text-slate-900">Col B:</strong> Career (Subcategory)</div>
-        <div><strong class="text-slate-900">Col C:</strong> Position (fallback B)</div>
-        <div><strong class="text-slate-900">Col E &rarr; D:</strong> Demand / Forecast</div>
-        <div><strong class="text-slate-900">Cols D–J:</strong> Detail fields in modal</div>
-      </div>
-    </section>
-
-    <!-- ALERT BANNER (NO alert()) -->
+    <!-- INLINE STATUS BANNER (NEVER USES alert()) -->
     <div id="statusAlert" class="hidden rounded-2xl border px-4 py-3 text-sm flex items-center justify-between gap-3">
       <span id="statusAlertText"></span>
-      <button id="dismissAlertBtn" type="button" class="text-xs font-semibold underline cursor-pointer">Dismiss</button>
+      <button id="dismissAlertBtn" type="button" class="text-xs font-semibold underline shrink-0 cursor-pointer">Dismiss</button>
     </div>
 
-    <!-- BREADCRUMB & NAVIGATION BAR -->
-    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs px-4 sm:px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <nav id="breadcrumbNav" aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-sm font-semibold"></nav>
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="backToSectorsBtn" type="button" class="hidden px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
-          &larr; All Sectors
-        </button>
-        <div class="relative w-full sm:w-64">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    <!-- LOADING STATE -->
+    <section id="loadingState" class="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
+      <div class="w-10 h-10 rounded-full border-4 border-brand-200 border-t-brand-600 animate-spin mx-auto mb-4"></div>
+      <h2 class="text-base font-bold text-slate-900">Loading Alberta Occupations CSV...</h2>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1">Fetching live data from your repository.</p>
+    </section>
+
+    <!-- EMPTY / NO-DATA FALLBACK STATE (NO HARDCODED SAMPLE OCCUPATIONS) -->
+    <section id="noDataState" class="hidden bg-white rounded-2xl border border-slate-200 p-10 sm:p-14 text-center shadow-xs space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+      </div>
+      <div class="max-w-md mx-auto">
+        <h2 class="text-lg font-extrabold text-slate-900">No CSV Data Loaded</h2>
+        <p class="text-sm text-slate-500 mt-1">
+          Could not automatically load <code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-slate-700">data.csv</code> or the published spreadsheet. Upload your CSV file directly to explore all sectors and occupations.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <label class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition cursor-pointer shadow-xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0l-4 4m4-4l4 4" />
           </svg>
-          <input id="searchInput" type="text" placeholder="Search sectors, careers, roles..." class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-        </div>
+          Upload CSV File
+          <input id="emptyUploadInput" type="file" accept=".csv,.txt,text/csv" class="hidden" />
+        </label>
+        <button id="emptyRetryBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
+          Retry Load
+        </button>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- VIEW 1: SECTOR TILES (COL A)                              -->
+    <!-- VIEW 1: HOME — ALL SECTORS GRID                           -->
     <!-- ========================================================= -->
-    <section id="sectorView" class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <section id="homeView" class="hidden space-y-5">
+      <!-- Global Search Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 class="text-xl font-extrabold text-slate-900">Alberta Sectors</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Click any sector tile to explore its careers, positions, and multi-criteria sorting.</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Select any sector tile to view its careers, positions, education tiers, and multi-criteria sorting.
+          </p>
         </div>
-        <span id="sectorCountText" class="text-xs font-semibold text-slate-500"></span>
+        <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          <div class="relative flex-grow md:w-80">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="globalSearchInput" type="text" placeholder="Search sectors, careers, or positions..." class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+            <button id="clearGlobalSearchBtn" type="button" aria-label="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 cursor-pointer">
+              &times;
+            </button>
+          </div>
+          <span id="sectorCountText" class="text-xs font-semibold text-slate-500 shrink-0"></span>
+        </div>
       </div>
 
+      <!-- Sector Tiles Grid -->
       <div id="sectorsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 
+      <!-- Empty Search State -->
       <div id="sectorEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
-        <p class="text-slate-800 font-bold text-base">No matching sectors found</p>
-        <button id="clearSectorSearchBtn" type="button" class="mt-3 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer">
+        <p class="text-slate-800 font-bold text-base">No matching sectors or positions found</p>
+        <button id="resetGlobalSearchBtn" type="button" class="mt-3 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer">
           Clear Search
         </button>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- VIEW 2: SECTOR DETAIL / CAREERS & POSITIONS + CHAINED SORT -->
+    <!-- VIEW 2: SECTOR DRILL-DOWN (CAREERS, POSITIONS & SORTING)  -->
     <!-- ========================================================= -->
     <section id="sectorDetailView" class="hidden space-y-5">
-      <!-- Sector Summary Banner -->
-      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-brand-600">Selected Sector (Col A)</div>
-          <h2 id="activeSectorTitle" class="text-2xl font-extrabold text-slate-900 mt-0.5"></h2>
-          <p id="activeSectorStats" class="text-xs sm:text-sm text-slate-500 mt-1"></p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="careerFilterSelect" aria-label="Filter by career" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 cursor-pointer">
-            <option value="All Careers">All Careers in Sector</option>
-          </select>
-          <button id="resetSectorFiltersBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer">
-            Reset
+      <!-- Breadcrumb & Persistent Home Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-sm font-semibold">
+          <button id="breadcrumbHomeBtn" type="button" class="inline-flex items-center gap-1.5 text-brand-600 hover:text-brand-700 hover:underline cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5" />
+            </svg>
+            Home
           </button>
+          <span class="text-slate-400">/</span>
+          <span id="breadcrumbSectorName" class="text-slate-900 font-extrabold"></span>
+        </nav>
+
+        <button id="backHomeBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition shrink-0 cursor-pointer">
+          &larr; All Sectors
+        </button>
+      </div>
+
+      <!-- Sector Filters: Career Pills, Education Dropdown & Keyword Search -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="relative flex-grow">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="sectorSearchInput" type="text" placeholder="Filter positions by keyword inside this sector..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          </div>
+
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+            <select id="educationFilterSelect" aria-label="Filter by minimum education" class="w-full sm:w-56 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 cursor-pointer">
+              <option value="ALL">All Education Levels</option>
+              <option value="Less than high school">Less than high school</option>
+              <option value="High school">High school</option>
+              <option value="1-2 years post-sec">1-2 years post-sec</option>
+              <option value="2-4 years post-sec">2-4 years post-sec</option>
+              <option value="4-6 years post-sec">4-6 years post-sec</option>
+              <option value="6-8 years post-sec">6-8 years post-sec</option>
+              <option value="Varies">Varies</option>
+            </select>
+
+            <button id="resetSectorFiltersBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition shrink-0 cursor-pointer">
+              Reset Filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Career Filter Pills -->
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Filter by Career</div>
+          <div id="careerPillsContainer" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
 
@@ -204,62 +287,56 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">
-              Multi-Criteria Chained Sort Builder
+              Multi-Criteria Sort Builder
             </h3>
-            <p class="text-xs text-slate-500">
-              Rules apply in priority order (1st &rarr; 2nd &rarr; 3rd). Toggle chips or reorder layers below.
+            <p class="text-xs text-slate-500 mt-0.5">
+              Stack multiple sort rules simultaneously in priority order (e.g., 1st: Education Low &rarr; High, 2nd: Salary High &rarr; Low).
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="addSortLayerBtn" type="button" class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold border border-brand-200/70 transition cursor-pointer">
-              + Add Sort Layer
-            </button>
-            <button id="clearSortLayersBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition cursor-pointer">
-              Clear All
-            </button>
-          </div>
+          <button id="clearSortsBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition self-start sm:self-auto cursor-pointer">
+            Clear All Sorts
+          </button>
         </div>
 
-        <!-- Quick-Toggle Chips -->
+        <!-- Quick-Add Sort Chips -->
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Quick Chips:</span>
-          <button type="button" data-chip="education-asc" class="sort-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
-            Education: Low &rarr; High
-          </button>
-          <button type="button" data-chip="education-desc" class="sort-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
-            Education: High &rarr; Low
-          </button>
-          <button type="button" data-chip="salary-desc" class="sort-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
+          <button type="button" data-sort-field="salary" data-sort-dir="desc" class="sort-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
             Salary: High &rarr; Low
           </button>
-          <button type="button" data-chip="salary-asc" class="sort-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
+          <button type="button" data-sort-field="salary" data-sort-dir="asc" class="sort-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
             Salary: Low &rarr; High
           </button>
-          <button type="button" data-chip="demand-desc" class="sort-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
-            Strongest Demand First
+          <button type="button" data-sort-field="education" data-sort-dir="asc" class="sort-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
+            Education: Low &rarr; High
           </button>
-          <button type="button" data-chip="career-asc" class="sort-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
-            Career A &rarr; Z
+          <button type="button" data-sort-field="education" data-sort-dir="desc" class="sort-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
+            Education: High &rarr; Low
+          </button>
+          <button type="button" data-sort-field="outlook" data-sort-dir="desc" class="sort-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
+            5-Year Outlook: Strongest
+          </button>
+          <button type="button" data-sort-field="title" data-sort-dir="asc" class="sort-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
+            Title: A &rarr; Z
           </button>
         </div>
 
-        <!-- Active Sort Priority Stack -->
-        <div id="sortLayersContainer" class="space-y-2"></div>
+        <!-- Active Stacked Priority List -->
+        <div id="activeSortsContainer" class="space-y-2"></div>
       </div>
 
-      <!-- Positions Count -->
-      <div class="flex items-center justify-between text-xs text-slate-500">
-        <span id="sectorPositionsCount"></span>
-        <span id="activeSortSummary" class="font-medium text-slate-600"></span>
+      <!-- Results Count & Sort Summary -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+        <span id="positionsCountText" class="font-semibold text-slate-600"></span>
+        <span id="sortSummaryText" class="font-medium text-slate-500"></span>
       </div>
 
       <!-- Positions Grid -->
-      <div id="sectorPositionsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      <div id="positionsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
 
       <!-- Empty Positions State -->
-      <div id="sectorPositionsEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
-        <p class="text-slate-800 font-bold">No positions match your filters in this sector</p>
-        <button id="emptySectorResetBtn" type="button" class="mt-3 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer">
+      <div id="positionsEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
+        <p class="text-slate-800 font-bold text-base">No positions match your active filters</p>
+        <button id="emptyPositionsResetBtn" type="button" class="mt-3 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer">
           Reset Sector Filters
         </button>
       </div>
@@ -269,21 +346,24 @@
   <!-- FOOTER -->
   <footer class="bg-white border-t border-slate-200 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span>Alberta Job Market &amp; Career Explorer &bull; Sector-First CSV Explorer</span>
-      <span>Demand uses Column E when present, falling back to Column D.</span>
+      <span>Alberta Job Market &amp; Career Explorer</span>
+      <span>Powered by live CSV occupational data &amp; Alberta job boards</span>
     </div>
   </footer>
 
-  <!-- POSITION DETAIL MODAL -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <!-- ========================================================= -->
+  <!-- POSITION DETAIL MODAL                                     -->
+  <!-- ========================================================= -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/65 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="min-h-screen px-3 sm:px-6 py-6 flex items-start justify-center">
       <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+        <!-- Modal Header -->
         <div class="bg-slate-900 text-white px-6 py-5 flex items-start justify-between gap-4">
           <div class="min-w-0">
-            <div id="modalHierarchy" class="text-xs font-semibold text-brand-200 mb-1.5 break-words"></div>
+            <div id="modalBreadcrumb" class="text-xs font-semibold text-brand-200 mb-1.5 break-words"></div>
             <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold text-white leading-tight"></h2>
           </div>
-          <button id="closeModalBtn" type="button" aria-label="Close modal" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0 cursor-pointer">
+          <button id="closeDetailModalBtn" type="button" aria-label="Close position details" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0 cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -291,29 +371,29 @@
           </button>
         </div>
 
+        <!-- Modal Body -->
         <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- Sector / Career Summary -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Col A &bull; Sector</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sector</div>
               <div id="modalSector" class="text-sm font-bold text-slate-900 mt-0.5"></div>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Col B &bull; Career</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Career Pathway</div>
               <div id="modalCareer" class="text-sm font-bold text-slate-900 mt-0.5"></div>
             </div>
-            <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200/80">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-brand-600">Col C &bull; Position</div>
-              <div id="modalPosition" class="text-sm font-bold text-brand-900 mt-0.5"></div>
-            </div>
           </div>
 
+          <!-- Key Metrics Grid -->
           <div>
-            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Columns D–J Details</h3>
-            <div id="modalFieldsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Occupation Profile Details</h3>
+            <div id="modalMetricsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
 
+          <!-- Live Alberta Job Search Links -->
           <div class="pt-4 border-t border-slate-200">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Search Live Alberta Job Postings</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Search Live Alberta Job Postings</h3>
             <div id="modalJobLinks" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
@@ -321,16 +401,18 @@
     </div>
   </div>
 
-  <!-- SOURCE SWITCHER & PASTE FALLBACK MODAL -->
-  <div id="sourceModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="sourceModalTitle">
+  <!-- ========================================================= -->
+  <!-- CURATED SOURCES MODAL                                     -->
+  <!-- ========================================================= -->
+  <div id="sourcesModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/65 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="sourcesModalTitle">
     <div class="min-h-screen px-3 sm:px-6 py-6 flex items-start justify-center">
-      <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
-        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+        <div class="bg-slate-900 text-white px-6 py-5 flex items-center justify-between gap-4">
           <div>
-            <h2 id="sourceModalTitle" class="text-lg font-bold text-slate-900">Data Source &amp; Manual CSV Fallback</h2>
-            <p class="text-xs text-slate-500">Load from ./data.csv, a Google Sheet CSV URL, or paste raw CSV text.</p>
+            <h2 id="sourcesModalTitle" class="text-lg sm:text-xl font-extrabold text-white">Data &amp; Career Sources</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Reference websites and labour market resources.</p>
           </div>
-          <button id="closeSourceModalBtn" type="button" aria-label="Close source modal" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer">
+          <button id="closeSourcesModalBtn" type="button" aria-label="Close sources modal" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0 cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -338,34 +420,7 @@
           </button>
         </div>
 
-        <div class="p-6 space-y-5">
-          <div>
-            <label for="sheetUrlInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-              Published Google Sheet CSV URL
-            </label>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="sheetUrlInput" type="url" class="flex-grow rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-              <button id="loadSheetUrlBtn" type="button" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shrink-0 cursor-pointer">
-                Load URL
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label for="pasteCsvTextarea" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-              Or Paste CSV Data (Columns A–J)
-            </label>
-            <textarea id="pasteCsvTextarea" rows="6" placeholder="Sector,Career,Position,Col D,Col E (Demand),Minimum Education,Strength,Wage,Salary,Notes" class="w-full rounded-xl border border-slate-200 p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"></textarea>
-            <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-              <button id="tryLocalAgainBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
-                Try ./data.csv
-              </button>
-              <button id="applyPastedCsvBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer">
-                Load Pasted CSV
-              </button>
-            </div>
-          </div>
-        </div>
+        <div class="p-6 space-y-3 max-h-[75vh] overflow-y-auto" id="sourcesListContainer"></div>
       </div>
     </div>
   </div>
@@ -374,124 +429,168 @@
     (function () {
       'use strict';
 
+      // ==========================================================
+      // CONFIGURATION & EXTENSIBLE SOURCES LIST
+      // ==========================================================
       const LOCAL_CSV_PATH = './data.csv';
-      const DEFAULT_SHEET_CSV_URL =
+      const FALLBACK_SHEET_CSV_URL =
         'https://docs.google.com/spreadsheets/d/e/2PACX-1vSrAV40Yoh8S1bq734J7wtbisVEKreuEDYHalDrYtSKMoMpL271spsCsRJeTS55Y3GJo-g4hpGoT72S/pub?output=csv';
 
-      const DEFAULT_DJ_LABELS = [
-        'Col D (Emerging / Forecast)',
-        'Col E (Demand / Forecast)',
-        'Col F (Minimum Education)',
-        'Col G (Physical Strength)',
-        'Col H (Average Wage)',
-        'Col I (Average Salary)',
-        'Col J (Notes / Outlook)'
+      // Easily extensible array of reference sources shown in the Sources modal
+      const SOURCES_LIST = [
+        {
+          name: 'Alberta Learning Information Service (ALIS)',
+          url: 'https://alis.alberta.ca/',
+          description: 'Official Government of Alberta resource for occupational profiles, wage and salary statistics, minimum education requirements, and career planning.'
+        }
       ];
 
-      const SAMPLE_CSV_TEMPLATE = [
-        'Sector,Career,Position,Emerging,3-Year Forecast,Minimum Education,Physical Strength,Average Wage,Average Salary,Notes',
-        'Health Care,Nursing,Registered Nurse,No,Hot Job Market,4 years post-secondary,Lift up to 20 kg,$47.38,$88,500,CRNA registration',
-        'Health Care,Nursing,Licensed Practical Nurse,No,Hot Job Market,2 years post-secondary,Lift up to 20 kg,$31.91,$58,200,CLPNA licensure',
-        'Health Care,Medical Admin,Medical Office Assistant,No,Warm Job Market,1 year post-secondary,Lift up to 10 kg,$27.55,$50,562,AHCIP billing & EMR',
-        'Skilled Trades,Electrical,Industrial Electrician,No,Hot Job Market,Apprenticeship,Lift over 20 kg,$44.50,$96,000,AIT Red Seal',
-        'Skilled Trades,Construction,Construction Craft Worker,No,Balanced Job Market,Designated occupation,Lift over 20 kg,$27.84,$56,025,CSTS & WHMIS',
-        'Skilled Trades,Heavy Equipment,Heavy Equipment Technician,No,Hot Job Market,Apprenticeship,Lift over 20 kg,$45.00,$98,000,Field service & hydraulics',
-        'Technology,Software,Full-Stack Developer,Yes,Warm Job Market,4 years post-secondary,Lift up to 5 kg,$53.11,$109,877,Cloud & APIs',
-        'Technology,IT Support,IT User Support Technician,No,Balanced Job Market,2 years post-secondary,Lift up to 5 kg,$33.08,$68,158,M365 & ServiceNow',
-        'Business & Finance,Accounting,Accounting Technician,No,Balanced Job Market,High school diploma,Lift up to 5 kg,$29.84,$52,450,Full-cycle bookkeeping'
-      ].join('\n');
-
-      const SORT_FIELDS = [
-        { key: 'education', label: 'Education Level', defaultDir: 'asc' },
-        { key: 'salary', label: 'Salary / Wage', defaultDir: 'desc' },
-        { key: 'demand', label: 'Demand Strength', defaultDir: 'desc' },
-        { key: 'career', label: 'Career (Col B)', defaultDir: 'asc' },
-        { key: 'position', label: 'Position (Col C)', defaultDir: 'asc' }
+      // Ordered minimum education tiers (1 = lowest, 6 = highest, 99 = Varies/Unknown)
+      const EDUCATION_TIERS = [
+        { label: 'Less than high school', rank: 1 },
+        { label: 'High school', rank: 2 },
+        { label: '1-2 years post-sec', rank: 3 },
+        { label: '2-4 years post-sec', rank: 4 },
+        { label: '4-6 years post-sec', rank: 5 },
+        { label: '6-8 years post-sec', rank: 6 }
       ];
 
-      const state = {
-        rows: [],
-        djLabels: [...DEFAULT_DJ_LABELS],
-        sourceLabel: '',
-        sheetUrl: DEFAULT_SHEET_CSV_URL,
-        activeSector: null, // null = Sector Tiles view; string = Sector Detail view
-        careerFilter: 'All Careers',
-        search: '',
-        bannerOpen: false,
-        sortLayers: [
-          { id: 's1', field: 'education', dir: 'asc' },
-          { id: 's2', field: 'salary', dir: 'desc' },
-          { id: 's3', field: 'demand', dir: 'desc' }
-        ]
+      const SORT_CHIP_LABELS = {
+        'salary:desc': 'Salary: High → Low',
+        'salary:asc': 'Salary: Low → High',
+        'education:asc': 'Education: Low → High',
+        'education:desc': 'Education: High → Low',
+        'outlook:desc': '5-Year Outlook: Strongest',
+        'title:asc': 'Title: A → Z'
       };
 
-      const els = {
-        sourceStatusBadge: document.getElementById('sourceStatusBadge'),
-        sourceDetailText: document.getElementById('sourceDetailText'),
-        reloadLocalBtn: document.getElementById('reloadLocalBtn'),
-        switchSourceBtn: document.getElementById('switchSourceBtn'),
-        csvFileInput: document.getElementById('csvFileInput'),
-        downloadTemplateBtn: document.getElementById('downloadTemplateBtn'),
+      // ==========================================================
+      // APPLICATION STATE
+      // ==========================================================
+      const state = {
+        positions: [],           // All parsed positions from CSV
+        sourceName: '',          // Active CSV source label
+        activeSector: null,      // null = Home (All Sectors); string = Sector Drill-Down
+        globalSearch: '',        // Home view search
+        selectedCareer: 'ALL',   // Sector view career pill filter
+        selectedEducation: 'ALL',// Sector view education dropdown filter
+        sectorSearch: '',        // Sector view keyword search
+        activeSorts: []          // Array of { field, dir } — always empty on sector entry
+      };
 
-        kpiSectors: document.getElementById('kpiSectors'),
-        kpiCareers: document.getElementById('kpiCareers'),
+      // ==========================================================
+      // DOM REFERENCES
+      // ==========================================================
+      const els = {
+        navBrandHomeBtn: document.getElementById('navBrandHomeBtn'),
+        navDataStatus: document.getElementById('navDataStatus'),
+        homeBtn: document.getElementById('homeBtn'),
+        sourcesBtn: document.getElementById('sourcesBtn'),
+        reloadDataBtn: document.getElementById('reloadDataBtn'),
+        csvFileInput: document.getElementById('csvFileInput'),
+        sourceBadge: document.getElementById('sourceBadge'),
+
+        // Top 4 Dynamic KPI Tiles
         kpiPositions: document.getElementById('kpiPositions'),
         kpiPositionsSub: document.getElementById('kpiPositionsSub'),
-        kpiDemand: document.getElementById('kpiDemand'),
-        kpiDemandSub: document.getElementById('kpiDemandSub'),
+        kpiSectorLabel: document.getElementById('kpiSectorLabel'),
+        kpiSectorValue: document.getElementById('kpiSectorValue'),
+        kpiSectorSub: document.getElementById('kpiSectorSub'),
+        kpiCareers: document.getElementById('kpiCareers'),
+        kpiCareersSub: document.getElementById('kpiCareersSub'),
+        kpiAvgSalary: document.getElementById('kpiAvgSalary'),
+        kpiAvgWage: document.getElementById('kpiAvgWage'),
 
-        toggleBannerBtn: document.getElementById('toggleBannerBtn'),
-        columnGuidePanel: document.getElementById('columnGuidePanel'),
+        // States & Alerts
         statusAlert: document.getElementById('statusAlert'),
         statusAlertText: document.getElementById('statusAlertText'),
         dismissAlertBtn: document.getElementById('dismissAlertBtn'),
+        loadingState: document.getElementById('loadingState'),
+        noDataState: document.getElementById('noDataState'),
+        emptyUploadInput: document.getElementById('emptyUploadInput'),
+        emptyRetryBtn: document.getElementById('emptyRetryBtn'),
 
-        breadcrumbNav: document.getElementById('breadcrumbNav'),
-        backToSectorsBtn: document.getElementById('backToSectorsBtn'),
-        searchInput: document.getElementById('searchInput'),
-
-        sectorView: document.getElementById('sectorView'),
-        sectorsGrid: document.getElementById('sectorsGrid'),
+        // Home View
+        homeView: document.getElementById('homeView'),
+        globalSearchInput: document.getElementById('globalSearchInput'),
+        clearGlobalSearchBtn: document.getElementById('clearGlobalSearchBtn'),
         sectorCountText: document.getElementById('sectorCountText'),
+        sectorsGrid: document.getElementById('sectorsGrid'),
         sectorEmptyState: document.getElementById('sectorEmptyState'),
-        clearSectorSearchBtn: document.getElementById('clearSectorSearchBtn'),
+        resetGlobalSearchBtn: document.getElementById('resetGlobalSearchBtn'),
 
+        // Sector Drill-Down View
         sectorDetailView: document.getElementById('sectorDetailView'),
-        activeSectorTitle: document.getElementById('activeSectorTitle'),
-        activeSectorStats: document.getElementById('activeSectorStats'),
-        careerFilterSelect: document.getElementById('careerFilterSelect'),
+        breadcrumbHomeBtn: document.getElementById('breadcrumbHomeBtn'),
+        breadcrumbSectorName: document.getElementById('breadcrumbSectorName'),
+        backHomeBtn: document.getElementById('backHomeBtn'),
+        sectorSearchInput: document.getElementById('sectorSearchInput'),
+        educationFilterSelect: document.getElementById('educationFilterSelect'),
         resetSectorFiltersBtn: document.getElementById('resetSectorFiltersBtn'),
-        addSortLayerBtn: document.getElementById('addSortLayerBtn'),
-        clearSortLayersBtn: document.getElementById('clearSortLayersBtn'),
-        sortLayersContainer: document.getElementById('sortLayersContainer'),
-        sectorPositionsCount: document.getElementById('sectorPositionsCount'),
-        activeSortSummary: document.getElementById('activeSortSummary'),
-        sectorPositionsGrid: document.getElementById('sectorPositionsGrid'),
-        sectorPositionsEmpty: document.getElementById('sectorPositionsEmpty'),
-        emptySectorResetBtn: document.getElementById('emptySectorResetBtn'),
+        careerPillsContainer: document.getElementById('careerPillsContainer'),
+        clearSortsBtn: document.getElementById('clearSortsBtn'),
+        activeSortsContainer: document.getElementById('activeSortsContainer'),
+        positionsCountText: document.getElementById('positionsCountText'),
+        sortSummaryText: document.getElementById('sortSummaryText'),
+        positionsGrid: document.getElementById('positionsGrid'),
+        positionsEmptyState: document.getElementById('positionsEmptyState'),
+        emptyPositionsResetBtn: document.getElementById('emptyPositionsResetBtn'),
 
+        // Position Detail Modal
         detailModal: document.getElementById('detailModal'),
-        closeModalBtn: document.getElementById('closeModalBtn'),
-        modalHierarchy: document.getElementById('modalHierarchy'),
+        closeDetailModalBtn: document.getElementById('closeDetailModalBtn'),
+        modalBreadcrumb: document.getElementById('modalBreadcrumb'),
         modalTitle: document.getElementById('modalTitle'),
         modalSector: document.getElementById('modalSector'),
         modalCareer: document.getElementById('modalCareer'),
-        modalPosition: document.getElementById('modalPosition'),
-        modalFieldsGrid: document.getElementById('modalFieldsGrid'),
+        modalMetricsGrid: document.getElementById('modalMetricsGrid'),
         modalJobLinks: document.getElementById('modalJobLinks'),
 
-        sourceModal: document.getElementById('sourceModal'),
-        closeSourceModalBtn: document.getElementById('closeSourceModalBtn'),
-        sheetUrlInput: document.getElementById('sheetUrlInput'),
-        loadSheetUrlBtn: document.getElementById('loadSheetUrlBtn'),
-        pasteCsvTextarea: document.getElementById('pasteCsvTextarea'),
-        tryLocalAgainBtn: document.getElementById('tryLocalAgainBtn'),
-        applyPastedCsvBtn: document.getElementById('applyPastedCsvBtn')
+        // Sources Modal
+        sourcesModal: document.getElementById('sourcesModal'),
+        closeSourcesModalBtn: document.getElementById('closeSourcesModalBtn'),
+        sourcesListContainer: document.getElementById('sourcesListContainer')
       };
 
-      // ==========================================
-      // RFC-4180 CSV PARSER & ORDINAL RANKERS
-      // ==========================================
+      // ==========================================================
+      // UTILITIES: ESCAPING, FORMATTING, ALERTS
+      // ==========================================================
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatCurrency(num) {
+        if (num == null || !Number.isFinite(num) || num <= 0) return 'N/A';
+        return '$' + Math.round(num).toLocaleString('en-CA');
+      }
+
+      function formatHourlyWage(num) {
+        if (num == null || !Number.isFinite(num) || num <= 0) return 'N/A';
+        return '$' + num.toFixed(2) + '/hr';
+      }
+
+      function showAlert(message, tone = 'amber') {
+        const tones = {
+          amber: 'bg-amber-50 border-amber-200 text-amber-900',
+          emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+          rose: 'bg-rose-50 border-rose-200 text-rose-900'
+        };
+        els.statusAlert.className = `rounded-2xl border px-4 py-3 text-sm flex items-center justify-between gap-3 ${tones[tone] || tones.amber}`;
+        els.statusAlertText.textContent = message;
+        els.statusAlert.classList.remove('hidden');
+      }
+
+      function hideAlert() {
+        els.statusAlert.classList.add('hidden');
+      }
+
+      // ==========================================================
+      // ROBUST RFC-4180 CSV PARSER
+      // ==========================================================
       function parseRFC4180(text) {
         const rows = [];
         let row = [];
@@ -541,516 +640,650 @@
         return rows.filter(r => r.some(cell => cell !== ''));
       }
 
-      function looksLikeHeader(firstRow) {
-        const joined = firstRow.slice(0, 4).join(' ').toLowerCase();
+      // ==========================================================
+      // FIELD NORMALIZATION (EDUCATION, SALARY, WAGE, OUTLOOK)
+      // ==========================================================
+      function isExcludedDemandHeader(headerText) {
+        const h = String(headerText || '').toLowerCase();
         return (
-          joined.includes('sector') ||
-          joined.includes('category') ||
-          joined.includes('career') ||
-          joined.includes('occupation') ||
-          joined.includes('position')
+          h.includes('3-year') ||
+          h.includes('3 year') ||
+          h.includes('employment demand') ||
+          h.includes('job market') ||
+          h.includes('demand')
         );
       }
 
-      function parseEducationRank(eduText) {
-        const s = String(eduText || '').toLowerCase().trim();
-        if (!s || s === 'n/a' || s === '-') return 99;
-        if (s.includes('less than high school') || s.includes('grade 10')) return 1;
-        if (s.includes('high school')) return 2;
-        if (s.includes('designated') || s.includes('apprenticeship') || s.includes('red seal') || s.includes('trade')) return 3;
-        const yrMatch = s.match(/(\d+)\s*\+?\s*years?/);
-        if (yrMatch) {
-          const yrs = parseInt(yrMatch[1], 10);
-          return Math.min(12, 3 + yrs); // 1-yr=4, 2-yr=5, 3-yr=6, 4-yr=7, 5-yr=8, 6-yr=9, 7-yr=10, 8+=11
-        }
-        if (s.includes('certificate') || s.includes('diploma')) return 5;
-        if (s.includes('bachelor') || s.includes('degree')) return 7;
-        if (s.includes('master')) return 9;
-        if (s.includes('doctor') || s.includes('phd')) return 11;
-        if (s.includes('varies')) return 12;
-        return 6;
+      function isHotColdValue(val) {
+        const v = String(val || '').toLowerCase().trim();
+        return (
+          v.includes('hot job market') ||
+          v.includes('warm job market') ||
+          v.includes('balanced job market') ||
+          v.includes('cool job market') ||
+          v.includes('cold job market')
+        );
       }
 
-      function parseSalaryNumber(salaryCol, wageCol) {
-        const extractMax = (txt) => {
-          const m = String(txt || '').match(/[\d,]+(\.\d+)?/g);
-          if (!m) return 0;
-          const nums = m.map(x => parseFloat(x.replace(/,/g, ''))).filter(n => !Number.isNaN(n));
-          return nums.length ? Math.max(...nums) : 0;
+      function parseCurrencyValue(raw) {
+        const s = String(raw || '').trim();
+        if (!s || /^n\/?a$/i.test(s) || s === '-' || s === '—') return null;
+        const cleaned = s.replace(/[^0-9.\-]/g, '');
+        if (!cleaned) return null;
+        const num = parseFloat(cleaned);
+        return Number.isFinite(num) && num > 0 ? num : null;
+      }
+
+      /**
+       * Normalizes Minimum Education from CSV into the 6 exact ordered categories,
+       * or 'Varies' (rank 99) if blank / N/A / Varies.
+       */
+      function normalizeEducation(raw) {
+        const s = String(raw || '').toLowerCase().trim();
+        if (!s || s === 'varies' || s === 'n/a' || s === '-' || s === '—') {
+          return { category: 'Varies', rank: 99, raw: raw ? String(raw).trim() : 'Varies' };
+        }
+
+        // 1. Less than high school
+        if (
+          s.includes('less than high school') ||
+          s.includes('grade 10') ||
+          s.includes('some high school') ||
+          s.includes('no formal')
+        ) {
+          return { category: 'Less than high school', rank: 1, raw: String(raw).trim() };
+        }
+
+        // 2. High school
+        if (s.includes('high school')) {
+          return { category: 'High school', rank: 2, raw: String(raw).trim() };
+        }
+
+        // Explicit year counts (e.g., "1 year post-secondary", "4 years post-secondary", "8+ years")
+        const yearMatch = s.match(/(\d+)\s*\+?\s*year/);
+        if (yearMatch) {
+          const yrs = parseInt(yearMatch[1], 10);
+          if (yrs <= 2) return { category: '1-2 years post-sec', rank: 3, raw: String(raw).trim() };
+          if (yrs <= 4) return { category: '2-4 years post-sec', rank: 4, raw: String(raw).trim() };
+          if (yrs <= 6) return { category: '4-6 years post-sec', rank: 5, raw: String(raw).trim() };
+          return { category: '6-8 years post-sec', rank: 6, raw: String(raw).trim() };
+        }
+
+        // 6. 6-8 years post-sec
+        if (s.includes('doctorate') || s.includes('phd') || s.includes('ph.d') || /\bmd\b/.test(s)) {
+          return { category: '6-8 years post-sec', rank: 6, raw: String(raw).trim() };
+        }
+
+        // 5. 4-6 years post-sec
+        if (s.includes('master')) {
+          return { category: '4-6 years post-sec', rank: 5, raw: String(raw).trim() };
+        }
+
+        // 4. 2-4 years post-sec
+        if (
+          s.includes('apprenticeship') ||
+          s.includes('designated occupation') ||
+          s.includes('bachelor') ||
+          s.includes('degree')
+        ) {
+          return { category: '2-4 years post-sec', rank: 4, raw: String(raw).trim() };
+        }
+
+        // 3. 1-2 years post-sec
+        if (s.includes('certificate') || s.includes('diploma')) {
+          return { category: '1-2 years post-sec', rank: 3, raw: String(raw).trim() };
+        }
+
+        return { category: 'Varies', rank: 99, raw: String(raw).trim() };
+      }
+
+      function parseOutlookRank(raw) {
+        const s = String(raw || '').toLowerCase().trim();
+        if (!s || s === 'n/a' || s === '-' || s === '—') return 0;
+        if (s.includes('above')) return 3;
+        if (s === 'avg' || s.includes('average') || s.includes('moderate')) return 2;
+        if (s.includes('below')) return 1;
+        return 0;
+      }
+
+      // ==========================================================
+      // DYNAMIC HEADER DETECTION & CSV ROW MAPPING
+      // ==========================================================
+      function parsePositionsFromCsv(csvText) {
+        const matrix = parseRFC4180(csvText);
+        if (matrix.length < 2) return [];
+
+        const headers = matrix[0].map(h => String(h || '').trim());
+        const lowerHeaders = headers.map(h => h.toLowerCase());
+
+        const findHeaderIdx = (patterns, excludePatterns = []) => {
+          return lowerHeaders.findIndex(h => {
+            if (excludePatterns.some(ex => h.includes(ex))) return false;
+            return patterns.some(p => h.includes(p));
+          });
         };
-        const sal = extractMax(salaryCol);
-        if (sal > 0) return sal;
-        const wage = extractMax(wageCol);
-        if (wage > 0) return wage < 250 ? wage * 2000 : wage;
-        return 0;
-      }
 
-      function parseDemandRank(demandText) {
-        const s = String(demandText || '').toLowerCase().trim();
-        if (!s || s === 'n/a' || s === '-') return 0;
-        if (s.includes('hot') || s.includes('very high')) return 5;
-        if (s.includes('warm') || s.includes('high')) return 4;
-        if (s.includes('balanced') || s.includes('above')) return 3;
-        if (s.includes('cool')) return 2;
-        if (s.includes('cold') || s.includes('low')) return 1;
-        return 0;
-      }
+        // Positional defaults for Sector, Career, Position
+        const idxSector = 0;
+        const idxCareer = 1;
+        const idxPosition = 2;
 
-      function mapRowsAJ(csvText) {
-        const parsed = parseRFC4180(csvText);
-        if (!parsed.length) return { rows: [], djLabels: [...DEFAULT_DJ_LABELS] };
+        // Detect known fields dynamically by header name (never confuse Education with 5-Year Forecast)
+        const idxEmerging = findHeaderIdx(['emerging']);
+        const idxOutlook = findHeaderIdx(['5-year', '5 year', 'outlook'], ['3-year', 'demand']);
+        const idxEducation = findHeaderIdx(['minimum education', 'education'], ['forecast', 'outlook', 'demand']);
+        const idxStrength = findHeaderIdx(['physical strength', 'strength']);
+        const idxWage = findHeaderIdx(['average wage', 'hourly wage', 'wage']);
+        const idxSalary = findHeaderIdx(['average salary', 'annual salary', 'salary']);
 
-        let startIdx = 0;
-        const djLabels = [...DEFAULT_DJ_LABELS];
+        // Track indices of known or excluded columns so remaining extra columns can be shown in modal
+        const knownIndices = new Set([
+          idxSector, idxCareer, idxPosition,
+          idxEmerging, idxOutlook, idxEducation, idxStrength, idxWage, idxSalary
+        ].filter(i => i >= 0));
 
-        if (looksLikeHeader(parsed[0])) {
-          startIdx = 1;
-          for (let c = 3; c < 10; c++) {
-            const h = (parsed[0][c] || '').trim();
-            if (h) djLabels[c - 3] = h;
+        const positions = [];
+
+        for (let r = 1; r < matrix.length; r++) {
+          const cols = matrix[r];
+          const sector = (cols[idxSector] || '').trim();
+          const career = (cols[idxCareer] || '').trim();
+          const rawPos = (cols[idxPosition] || '').trim();
+
+          if (!sector && !career && !rawPos) continue;
+
+          const finalSector = sector || 'Uncategorized';
+          const finalCareer = career || 'General';
+          const finalPosition = rawPos || finalCareer;
+
+          const rawEdu = idxEducation >= 0 ? (cols[idxEducation] || '').trim() : '';
+          const edu = normalizeEducation(rawEdu);
+
+          const rawSalary = idxSalary >= 0 ? (cols[idxSalary] || '').trim() : '';
+          const rawWage = idxWage >= 0 ? (cols[idxWage] || '').trim() : '';
+          const salaryNum = parseCurrencyValue(rawSalary);
+          const wageNum = parseCurrencyValue(rawWage);
+
+          const outlook = idxOutlook >= 0 ? (cols[idxOutlook] || '').trim() : '';
+          const strength = idxStrength >= 0 ? (cols[idxStrength] || '').trim() : '';
+          const emerging = idxEmerging >= 0 ? (cols[idxEmerging] || '').trim() : '';
+
+          // Collect any extra non-Hot/Cold CSV columns for the modal
+          const extraFields = [];
+          for (let c = 3; c < headers.length; c++) {
+            if (knownIndices.has(c)) continue;
+            if (isExcludedDemandHeader(headers[c])) continue;
+            const val = (cols[c] || '').trim();
+            if (!val || isHotColdValue(val)) continue;
+            extraFields.push({ label: headers[c] || 'Additional Info', value: val });
           }
-        }
 
-        const rows = [];
-        for (let i = startIdx; i < parsed.length; i++) {
-          const cols = parsed[i];
-          const sector = cols[0] || 'Uncategorized';
-          const career = cols[1] || 'General Career';
-          const position = cols[2] || career;
-          const details = [];
-          for (let c = 3; c < 10; c++) {
-            details.push(cols[c] || '');
-          }
-          if (!cols[0] && !cols[1] && !cols[2]) continue;
-
-          // Column E (index 1 in details) is primary demand/forecast; fallback to Col D (index 0)
-          const demandText = (details[1] || '').trim() || (details[0] || '').trim();
-          const educationText = details[2] || '';
-          const wageText = details[4] || '';
-          const salaryText = details[5] || '';
-
-          rows.push({
-            id: `${i}-${position}`,
-            sector,
-            career,
-            position,
-            details,
-            demandText,
-            demandRank: parseDemandRank(demandText),
-            educationText,
-            educationRank: parseEducationRank(educationText),
-            wageText,
-            salaryText,
-            salaryNum: parseSalaryNumber(salaryText, wageText)
+          positions.push({
+            index: r,
+            sector: finalSector,
+            career: finalCareer,
+            position: finalPosition,
+            educationCategory: edu.category,
+            educationRank: edu.rank,
+            educationRaw: edu.raw,
+            salaryNum,
+            salaryDisplay: salaryNum ? formatCurrency(salaryNum) : 'N/A',
+            wageNum,
+            wageDisplay: wageNum ? formatHourlyWage(wageNum) : 'N/A',
+            outlook: outlook || 'N/A',
+            outlookRank: parseOutlookRank(outlook),
+            strength: strength || 'N/A',
+            emerging: emerging || 'N/A',
+            extraFields
           });
         }
-        return { rows, djLabels };
+
+        return positions;
       }
 
-      // ==========================================
-      // DATA LOADING
-      // ==========================================
-      function showAlert(message, tone = 'amber') {
-        const tones = {
-          amber: 'bg-amber-50 border-amber-200 text-amber-900',
-          emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900',
-          rose: 'bg-rose-50 border-rose-200 text-rose-900'
-        };
-        els.statusAlert.className = `rounded-2xl border px-4 py-3 text-sm flex items-center justify-between gap-3 ${tones[tone] || tones.amber}`;
-        els.statusAlertText.textContent = message;
-        els.statusAlert.classList.remove('hidden');
-      }
-
-      function setSourceStatus(badgeText, detailText, tone = 'slate') {
-        const styles = {
-          emerald: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200',
-          sky: 'bg-sky-500/20 border-sky-400/40 text-sky-200',
-          amber: 'bg-amber-500/20 border-amber-400/40 text-amber-200',
-          slate: 'bg-slate-800 border-slate-700 text-slate-200'
-        };
-        els.sourceStatusBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium ${styles[tone] || styles.slate}`;
-        els.sourceStatusBadge.textContent = badgeText;
-        els.sourceDetailText.textContent = detailText;
-      }
-
-      function applyLoadedCsv(csvText, label, detail, tone) {
-        const { rows, djLabels } = mapRowsAJ(csvText);
-        if (!rows.length) {
-          showAlert('CSV loaded, but no valid occupation rows were found in Columns A–C.', 'rose');
-          return false;
-        }
-        state.rows = rows;
-        state.djLabels = djLabels;
-        state.sourceLabel = label;
-        state.activeSector = null;
-        state.careerFilter = 'All Careers';
-        setSourceStatus(label, detail, tone);
-        renderKPIs();
-        renderAll();
-        return true;
-      }
-
-      async function fetchCsv(url) {
+      // ==========================================================
+      // DATA FETCHING (./data.csv -> GOOGLE SHEET -> EMPTY UPLOAD)
+      // ==========================================================
+      async function fetchCsvText(url) {
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.text();
       }
 
-      async function loadLocalThenSheet(forceLocalOnly = false) {
-        setSourceStatus('Checking ./data.csv...', 'Attempting to load local ./data.csv beside index.html', 'slate');
-        try {
-          const text = await fetchCsv(LOCAL_CSV_PATH);
-          if (applyLoadedCsv(text, 'Source: ./data.csv', 'Loaded local repository CSV.', 'emerald')) {
-            els.statusAlert.classList.add('hidden');
-            return;
-          }
-        } catch (err) {
-          if (forceLocalOnly) {
-            showAlert(`Could not load ./data.csv (${err.message}). Upload data.csv next to index.html on GitHub Pages.`, 'amber');
-          }
-        }
-        if (forceLocalOnly) return;
-
-        setSourceStatus('Trying Google Sheet CSV...', `Fallback: ${state.sheetUrl}`, 'sky');
-        try {
-          const text = await fetchCsv(state.sheetUrl);
-          if (applyLoadedCsv(text, 'Source: Google Sheet CSV', `Loaded from ${state.sheetUrl}`, 'sky')) {
-            showAlert('Loaded from Google Sheet CSV fallback. Upload data.csv beside index.html for instant GitHub Pages loading.', 'amber');
-            return;
-          }
-        } catch (_) {}
-
-        applyLoadedCsv(
-          SAMPLE_CSV_TEMPLATE,
-          'Source: Sample Template',
-          'Showing sample A–J data (local ./data.csv and Sheet fetch unavailable).',
-          'amber'
-        );
-        showAlert('Showing built-in sample data. Use "Upload CSV", "Switch Source", or host on GitHub Pages with data.csv.', 'amber');
-      }
-
-      // ==========================================
-      // KPIs, NAVIGATION & SECTOR TILES
-      // ==========================================
-      function renderKPIs() {
-        const sectors = new Set(state.rows.map(r => r.sector));
-        const careers = new Set(state.rows.map(r => `${r.sector}::${r.career}`));
-
-        const counts = { hot: 0, warm: 0, bal: 0, cool: 0, cold: 0 };
-        state.rows.forEach(r => {
-          if (r.demandRank >= 5) counts.hot++;
-          else if (r.demandRank === 4) counts.warm++;
-          else if (r.demandRank === 3) counts.bal++;
-          else if (r.demandRank === 2) counts.cool++;
-          else if (r.demandRank === 1) counts.cold++;
-        });
-
-        els.kpiSectors.textContent = String(sectors.size);
-        els.kpiCareers.textContent = String(careers.size);
-        els.kpiPositions.textContent = String(state.rows.length);
-        els.kpiPositionsSub.textContent = state.sourceLabel || 'Mapped rows';
-        els.kpiDemand.textContent = `${counts.hot} Hot / ${counts.warm} Warm / ${counts.bal} Bal`;
-        els.kpiDemandSub.textContent = `${counts.cool} Cool / ${counts.cold} Cold (Col E → D)`;
-      }
-
-      function renderBreadcrumb() {
-        els.breadcrumbNav.innerHTML = '';
-
-        const rootBtn = document.createElement('button');
-        rootBtn.type = 'button';
-        rootBtn.textContent = 'All Sectors';
-        rootBtn.className = state.activeSector
-          ? 'text-brand-600 hover:underline cursor-pointer'
-          : 'text-slate-900 font-extrabold cursor-default';
-        rootBtn.addEventListener('click', () => {
-          if (state.activeSector) {
-            state.activeSector = null;
-            state.careerFilter = 'All Careers';
-            renderAll();
-          }
-        });
-        els.breadcrumbNav.appendChild(rootBtn);
-
-        if (state.activeSector) {
-          const sep = document.createElement('span');
-          sep.textContent = '/';
-          sep.className = 'text-slate-400';
-          els.breadcrumbNav.appendChild(sep);
-
-          const cur = document.createElement('span');
-          cur.textContent = state.activeSector;
-          cur.className = 'text-slate-900 font-extrabold truncate max-w-xs sm:max-w-md';
-          els.breadcrumbNav.appendChild(cur);
+      function applyDataset(csvText, sourceLabel, badgeTone = 'emerald') {
+        const parsed = parsePositionsFromCsv(csvText);
+        if (!parsed.length) {
+          showAlert('The CSV file was read, but no valid occupation rows were found.', 'rose');
+          return false;
         }
 
-        els.backToSectorsBtn.classList.toggle('hidden', !state.activeSector);
+        state.positions = parsed;
+        state.sourceName = sourceLabel;
+        state.activeSector = null;
+        state.globalSearch = '';
+        state.selectedCareer = 'ALL';
+        state.selectedEducation = 'ALL';
+        state.sectorSearch = '';
+        state.activeSorts = [];
+        els.globalSearchInput.value = '';
+
+        const badgeClasses = {
+          emerald: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200',
+          sky: 'bg-sky-500/20 border-sky-400/40 text-sky-200'
+        };
+        els.sourceBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium ${badgeClasses[badgeTone] || badgeClasses.emerald}`;
+        els.sourceBadge.textContent = sourceLabel;
+        els.navDataStatus.textContent = `${parsed.length.toLocaleString()} positions loaded`;
+
+        els.loadingState.classList.add('hidden');
+        els.noDataState.classList.add('hidden');
+        renderApp();
+        return true;
       }
 
-      function renderSectorsView() {
-        const q = state.search.trim().toLowerCase();
-        const groups = new Map();
+      async function loadData(isManualReload = false) {
+        hideAlert();
+        if (!state.positions.length) {
+          els.loadingState.classList.remove('hidden');
+          els.noDataState.classList.add('hidden');
+          els.homeView.classList.add('hidden');
+          els.sectorDetailView.classList.add('hidden');
+        }
 
-        state.rows.forEach(r => {
-          if (!groups.has(r.sector)) {
-            groups.set(r.sector, {
-              sector: r.sector,
+        const localUrl = isManualReload ? `${LOCAL_CSV_PATH}?t=${Date.now()}` : LOCAL_CSV_PATH;
+
+        // 1. Try local ./data.csv first
+        try {
+          const text = await fetchCsvText(localUrl);
+          if (applyDataset(text, 'Live Repository CSV', 'emerald')) {
+            if (isManualReload) showAlert('Reloaded latest data from data.csv.', 'emerald');
+            return;
+          }
+        } catch (_) {
+          // Proceed to Google Sheet fallback
+        }
+
+        // 2. Fallback to published Google Sheet CSV URL
+        try {
+          const sheetUrl = isManualReload ? `${FALLBACK_SHEET_CSV_URL}&t=${Date.now()}` : FALLBACK_SHEET_CSV_URL;
+          const text = await fetchCsvText(sheetUrl);
+          if (applyDataset(text, 'Google Sheet CSV', 'sky')) {
+            return;
+          }
+        } catch (_) {
+          // Proceed to clean empty state
+        }
+
+        // 3. Both failed: show clean empty state prompting Upload CSV
+        els.loadingState.classList.add('hidden');
+        els.homeView.classList.add('hidden');
+        els.sectorDetailView.classList.add('hidden');
+        els.noDataState.classList.remove('hidden');
+        els.sourceBadge.textContent = 'No CSV loaded';
+        els.navDataStatus.textContent = 'Upload CSV to begin';
+        renderKPIs([], null);
+      }
+
+      // ==========================================================
+      // DYNAMIC TOP 4 KPI TILES (HOME vs. SELECTED SECTOR)
+      // ==========================================================
+      function computeAverages(list) {
+        let salSum = 0, salCount = 0;
+        let wageSum = 0, wageCount = 0;
+
+        for (let i = 0; i < list.length; i++) {
+          if (list[i].salaryNum != null) {
+            salSum += list[i].salaryNum;
+            salCount++;
+          }
+          if (list[i].wageNum != null) {
+            wageSum += list[i].wageNum;
+            wageCount++;
+          }
+        }
+
+        return {
+          avgSalary: salCount > 0 ? salSum / salCount : null,
+          avgWage: wageCount > 0 ? wageSum / wageCount : null
+        };
+      }
+
+      /**
+       * Updates the top 4 KPI tiles dynamically:
+       * - Home view: full-CSV totals + "16" Sectors
+       * - Sector view: sector-specific totals + exact Selected Sector name
+       */
+      function renderKPIs(sectorPositions, filteredCount) {
+        if (!state.activeSector) {
+          // HOME VIEW: Full CSV totals
+          const all = state.positions;
+          const uniqueSectors = new Set(all.map(p => p.sector));
+          const uniqueCareers = new Set(all.map(p => `${p.sector}::${p.career}`));
+          const { avgSalary, avgWage } = computeAverages(all);
+
+          els.kpiPositions.textContent = all.length.toLocaleString();
+          els.kpiPositionsSub.textContent = 'Across all Alberta sectors';
+
+          els.kpiSectorLabel.textContent = 'Sectors';
+          els.kpiSectorValue.textContent = uniqueSectors.size.toLocaleString();
+          els.kpiSectorValue.className = 'text-2xl sm:text-3xl font-extrabold text-white leading-tight';
+          els.kpiSectorSub.textContent = 'All Alberta sectors';
+
+          els.kpiCareers.textContent = uniqueCareers.size.toLocaleString();
+          els.kpiCareersSub.textContent = 'Unique career pathways';
+
+          els.kpiAvgSalary.textContent = formatCurrency(avgSalary);
+          els.kpiAvgWage.textContent = avgWage ? `Avg. ${formatHourlyWage(avgWage)}` : 'Avg. hourly wage: N/A';
+        } else {
+          // SECTOR DRILL-DOWN VIEW: Sector-specific metrics + Selected Sector name
+          const list = sectorPositions || state.positions.filter(p => p.sector === state.activeSector);
+          const uniqueCareers = new Set(list.map(p => p.career));
+          const { avgSalary, avgWage } = computeAverages(list);
+
+          els.kpiPositions.textContent = list.length.toLocaleString();
+          if (typeof filteredCount === 'number' && filteredCount !== list.length) {
+            els.kpiPositionsSub.textContent = `${filteredCount.toLocaleString()} shown of ${list.length.toLocaleString()} in sector`;
+          } else {
+            els.kpiPositionsSub.textContent = 'Positions in this sector';
+          }
+
+          els.kpiSectorLabel.textContent = 'Selected Sector';
+          els.kpiSectorValue.textContent = state.activeSector;
+          // Adaptive font sizing so longer sector names wrap cleanly without clipping
+          const len = state.activeSector.length;
+          const sizeClass = len > 28
+            ? 'text-base sm:text-lg'
+            : len > 18
+              ? 'text-lg sm:text-xl'
+              : 'text-xl sm:text-2xl';
+          els.kpiSectorValue.className = `${sizeClass} font-extrabold text-brand-200 leading-snug break-words`;
+          els.kpiSectorSub.textContent = 'Active sector view';
+
+          els.kpiCareers.textContent = uniqueCareers.size.toLocaleString();
+          els.kpiCareersSub.textContent = 'Careers in this sector';
+
+          els.kpiAvgSalary.textContent = formatCurrency(avgSalary);
+          els.kpiAvgWage.textContent = avgWage ? `Avg. ${formatHourlyWage(avgWage)}` : 'Avg. hourly wage: N/A';
+        }
+      }
+
+      // ==========================================================
+      // VIEW 1: HOME (ALL SECTORS GRID)
+      // ==========================================================
+      function renderHomeView() {
+        renderKPIs();
+
+        const q = state.globalSearch.trim().toLowerCase();
+        els.clearGlobalSearchBtn.classList.toggle('hidden', !q);
+
+        const sectorMap = new Map();
+        state.positions.forEach(p => {
+          if (!sectorMap.has(p.sector)) {
+            sectorMap.set(p.sector, {
+              name: p.sector,
               careers: new Set(),
-              positions: [],
-              maxSalary: 0,
-              hotCount: 0
+              positions: []
             });
           }
-          const g = groups.get(r.sector);
-          g.careers.add(r.career);
-          g.positions.push(r);
-          if (r.salaryNum > g.maxSalary) g.maxSalary = r.salaryNum;
-          if (r.demandRank >= 4) g.hotCount++;
+          const g = sectorMap.get(p.sector);
+          g.careers.add(p.career);
+          g.positions.push(p);
         });
 
-        let list = Array.from(groups.values()).sort((a, b) => a.sector.localeCompare(b.sector));
+        let sectors = Array.from(sectorMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+
         if (q) {
-          list = list.filter(g => {
-            if (g.sector.toLowerCase().includes(q)) return true;
-            return g.positions.some(p =>
+          sectors = sectors.filter(s => {
+            if (s.name.toLowerCase().includes(q)) return true;
+            return s.positions.some(p =>
               p.career.toLowerCase().includes(q) ||
               p.position.toLowerCase().includes(q) ||
-              p.educationText.toLowerCase().includes(q)
+              p.educationCategory.toLowerCase().includes(q)
             );
           });
         }
 
-        els.sectorCountText.textContent = `${list.length} of ${groups.size} sectors`;
+        els.sectorCountText.textContent = `${sectors.length} of ${sectorMap.size} sectors`;
         els.sectorsGrid.innerHTML = '';
 
-        if (!list.length) {
+        if (!sectors.length) {
           els.sectorEmptyState.classList.remove('hidden');
           return;
         }
         els.sectorEmptyState.classList.add('hidden');
 
-        list.forEach(g => {
-          const careerPreview = Array.from(g.careers).slice(0, 3).join(', ');
-          const tile = document.createElement('article');
-          tile.className = 'bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-brand-400 transition p-5 flex flex-col justify-between cursor-pointer group';
-          tile.tabIndex = 0;
-          tile.setAttribute('role', 'button');
+        sectors.forEach(sec => {
+          const { avgSalary } = computeAverages(sec.positions);
+          const card = document.createElement('article');
+          card.className = 'bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-brand-400 transition p-5 flex flex-col justify-between cursor-pointer group';
+          card.tabIndex = 0;
+          card.setAttribute('role', 'button');
 
-          tile.innerHTML = `
+          card.innerHTML = `
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700">
-                  ${g.careers.size} ${g.careers.size === 1 ? 'Career' : 'Careers'}
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700">
+                  ${sec.careers.size} ${sec.careers.size === 1 ? 'Career' : 'Careers'}
                 </span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">
-                  ${g.hotCount} Hot/Warm
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">
+                  ${sec.positions.length} ${sec.positions.length === 1 ? 'Position' : 'Positions'}
                 </span>
               </div>
               <h3 class="text-lg font-extrabold text-slate-900 group-hover:text-brand-600 transition leading-snug">
-                ${escapeHtml(g.sector)}
+                ${escapeHtml(sec.name)}
               </h3>
-              <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">
-                ${escapeHtml(careerPreview || 'Explore positions')}
-              </p>
             </div>
-            <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600">
-              <span>${g.positions.length} positions${g.maxSalary > 0 ? ` &bull; Up to $${Math.round(g.maxSalary / 1000)}K` : ''}</span>
-              <span class="text-brand-600 font-bold group-hover:translate-x-0.5 transition">Open &rarr;</span>
+            <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold">
+              <span class="text-slate-500">
+                Avg. Salary: <strong class="text-emerald-700">${escapeHtml(formatCurrency(avgSalary))}</strong>
+              </span>
+              <span class="text-brand-600 font-bold group-hover:translate-x-0.5 transition">Explore &rarr;</span>
             </div>
           `;
 
-          const open = () => {
-            state.activeSector = g.sector;
-            state.careerFilter = 'All Careers';
-            renderAll();
+          const enterSector = () => {
+            // Zero auto-selected filters or sorts upon entering a sector
+            state.activeSector = sec.name;
+            state.selectedCareer = 'ALL';
+            state.selectedEducation = 'ALL';
+            state.sectorSearch = '';
+            state.activeSorts = [];
+            els.sectorSearchInput.value = '';
+            els.educationFilterSelect.value = 'ALL';
+            renderApp();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           };
-          tile.addEventListener('click', open);
-          tile.addEventListener('keydown', e => {
+
+          card.addEventListener('click', enterSector);
+          card.addEventListener('keydown', e => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              open();
+              enterSector();
             }
           });
-          els.sectorsGrid.appendChild(tile);
+          els.sectorsGrid.appendChild(card);
         });
       }
 
-      // ==========================================
-      // MULTI-CRITERIA CHAINED SORT ENGINE
-      // ==========================================
-      function compareByLayer(a, b, layer) {
-        const mult = layer.dir === 'asc' ? 1 : -1;
-        let cmp = 0;
-        switch (layer.field) {
-          case 'education':
-            cmp = a.educationRank - b.educationRank;
-            break;
-          case 'salary':
-            cmp = a.salaryNum - b.salaryNum;
-            break;
-          case 'demand':
-            cmp = a.demandRank - b.demandRank;
-            break;
-          case 'career':
-            cmp = a.career.localeCompare(b.career);
-            break;
-          case 'position':
-          default:
-            cmp = a.position.localeCompare(b.position);
-            break;
+      // ==========================================================
+      // VIEW 2: SECTOR DRILL-DOWN (FILTERS + CHAINED MULTI-SORT)
+      // ==========================================================
+      function compareByRule(a, b, rule) {
+        const mult = rule.dir === 'asc' ? 1 : -1;
+
+        if (rule.field === 'salary') {
+          const aNull = a.salaryNum == null;
+          const bNull = b.salaryNum == null;
+          if (aNull && bNull) return 0;
+          if (aNull) return 1;  // Always push missing salaries to the bottom
+          if (bNull) return -1;
+          return (a.salaryNum - b.salaryNum) * mult;
         }
-        return cmp * mult;
+
+        if (rule.field === 'education') {
+          const aVaries = a.educationRank === 99;
+          const bVaries = b.educationRank === 99;
+          if (aVaries && bVaries) return 0;
+          if (aVaries) return 1; // Always sort Varies to the bottom
+          if (bVaries) return -1;
+          return (a.educationRank - b.educationRank) * mult;
+        }
+
+        if (rule.field === 'outlook') {
+          return (a.outlookRank - b.outlookRank) * mult;
+        }
+
+        if (rule.field === 'title') {
+          return a.position.localeCompare(b.position) * mult;
+        }
+
+        return 0;
       }
 
-      function sortChained(list) {
+      function applyChainedSorts(list) {
+        if (!state.activeSorts.length) {
+          // Natural CSV order when no sorts are selected
+          return [...list];
+        }
         return [...list].sort((a, b) => {
-          for (let i = 0; i < state.sortLayers.length; i++) {
-            const cmp = compareByLayer(a, b, state.sortLayers[i]);
+          for (let i = 0; i < state.activeSorts.length; i++) {
+            const cmp = compareByRule(a, b, state.activeSorts[i]);
             if (cmp !== 0) return cmp;
           }
-          return a.career.localeCompare(b.career) || a.position.localeCompare(b.position);
+          return a.index - b.index;
         });
       }
 
-      function renderSortBuilder() {
-        // Highlight active quick chips
-        const chips = document.querySelectorAll('.sort-chip');
-        chips.forEach(chip => {
-          const [field, dir] = chip.dataset.chip.split('-');
-          const active = state.sortLayers.some(l => l.field === field && l.dir === dir);
+      function renderSortControls() {
+        // Highlight active quick-add chips
+        document.querySelectorAll('.sort-chip').forEach(chip => {
+          const field = chip.dataset.sortField;
+          const dir = chip.dataset.sortDir;
+          const isActive = state.activeSorts.some(s => s.field === field && s.dir === dir);
           chip.className = `sort-chip px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-            active
-              ? 'bg-slate-900 text-white border-slate-900'
-              : 'bg-white text-slate-700 border-slate-200 hover:border-brand-300 hover:bg-brand-50/40'
+            isActive
+              ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+              : 'bg-white text-slate-700 border-slate-200 hover:border-brand-300 hover:bg-brand-50/50'
           }`;
         });
 
-        // Render priority rows
-        els.sortLayersContainer.innerHTML = '';
-        if (!state.sortLayers.length) {
-          els.sortLayersContainer.innerHTML = '<div class="text-xs text-slate-400 italic py-1">No sort layers active — defaulting to Career A → Z, Position A → Z.</div>';
-          els.activeSortSummary.textContent = 'Default order';
+        els.activeSortsContainer.innerHTML = '';
+
+        if (!state.activeSorts.length) {
+          els.activeSortsContainer.innerHTML =
+            '<div class="text-xs text-slate-400 italic py-1">No sort filters active — showing natural CSV order. Click any chip above to stack sort priorities.</div>';
+          els.sortSummaryText.textContent = 'Order: Default';
           return;
         }
 
-        state.sortLayers.forEach((layer, idx) => {
+        state.activeSorts.forEach((rule, idx) => {
+          const label = SORT_CHIP_LABELS[`${rule.field}:${rule.dir}`] || `${rule.field} (${rule.dir})`;
           const row = document.createElement('div');
-          row.className = 'flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2';
+          row.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/90 rounded-xl px-3.5 py-2';
 
-          const badge = document.createElement('span');
-          badge.className = 'px-2 py-0.5 rounded-md bg-brand-600 text-white text-[11px] font-bold shrink-0';
-          badge.textContent = `#${idx + 1}`;
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-[11px] font-bold shrink-0">#${idx + 1}</span>
+              <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">${escapeHtml(label)}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-action="up" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 disabled:opacity-35 cursor-pointer" ${idx === 0 ? 'disabled' : ''} title="Move priority up">&uarr;</button>
+              <button type="button" data-action="down" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 disabled:opacity-35 cursor-pointer" ${idx === state.activeSorts.length - 1 ? 'disabled' : ''} title="Move priority down">&darr;</button>
+              <button type="button" data-action="remove" class="px-2 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer" title="Remove sort">&times;</button>
+            </div>
+          `;
 
-          const fieldSelect = document.createElement('select');
-          fieldSelect.className = 'flex-grow rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 cursor-pointer';
-          SORT_FIELDS.forEach(f => {
-            const opt = document.createElement('option');
-            opt.value = f.key;
-            opt.textContent = f.label;
-            if (f.key === layer.field) opt.selected = true;
-            fieldSelect.appendChild(opt);
-          });
-          fieldSelect.addEventListener('change', () => {
-            layer.field = fieldSelect.value;
-            renderSectorDetailView();
-          });
-
-          const dirBtn = document.createElement('button');
-          dirBtn.type = 'button';
-          dirBtn.className = 'px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 shrink-0 cursor-pointer';
-          if (layer.field === 'education') {
-            dirBtn.textContent = layer.dir === 'asc' ? 'Low → High Edu' : 'High → Low Edu';
-          } else if (layer.field === 'salary') {
-            dirBtn.textContent = layer.dir === 'desc' ? 'High → Low $' : 'Low → High $';
-          } else if (layer.field === 'demand') {
-            dirBtn.textContent = layer.dir === 'desc' ? 'Strongest First' : 'Weakest First';
-          } else {
-            dirBtn.textContent = layer.dir === 'asc' ? 'A → Z' : 'Z → A';
-          }
-          dirBtn.addEventListener('click', () => {
-            layer.dir = layer.dir === 'asc' ? 'desc' : 'asc';
-            renderSectorDetailView();
-          });
-
-          const moveUp = document.createElement('button');
-          moveUp.type = 'button';
-          moveUp.textContent = '↑';
-          moveUp.title = 'Move up priority';
-          moveUp.disabled = idx === 0;
-          moveUp.className = 'px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 disabled:opacity-35 cursor-pointer';
-          moveUp.addEventListener('click', () => {
+          row.querySelector('[data-action="up"]').addEventListener('click', () => {
             if (idx === 0) return;
-            const tmp = state.sortLayers[idx - 1];
-            state.sortLayers[idx - 1] = state.sortLayers[idx];
-            state.sortLayers[idx] = tmp;
+            const tmp = state.activeSorts[idx - 1];
+            state.activeSorts[idx - 1] = state.activeSorts[idx];
+            state.activeSorts[idx] = tmp;
             renderSectorDetailView();
           });
 
-          const moveDown = document.createElement('button');
-          moveDown.type = 'button';
-          moveDown.textContent = '↓';
-          moveDown.title = 'Move down priority';
-          moveDown.disabled = idx === state.sortLayers.length - 1;
-          moveDown.className = 'px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 disabled:opacity-35 cursor-pointer';
-          moveDown.addEventListener('click', () => {
-            if (idx === state.sortLayers.length - 1) return;
-            const tmp = state.sortLayers[idx + 1];
-            state.sortLayers[idx + 1] = state.sortLayers[idx];
-            state.sortLayers[idx] = tmp;
+          row.querySelector('[data-action="down"]').addEventListener('click', () => {
+            if (idx === state.activeSorts.length - 1) return;
+            const tmp = state.activeSorts[idx + 1];
+            state.activeSorts[idx + 1] = state.activeSorts[idx];
+            state.activeSorts[idx] = tmp;
             renderSectorDetailView();
           });
 
-          const removeBtn = document.createElement('button');
-          removeBtn.type = 'button';
-          removeBtn.textContent = '×';
-          removeBtn.title = 'Remove sort layer';
-          removeBtn.className = 'px-2 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer';
-          removeBtn.addEventListener('click', () => {
-            state.sortLayers.splice(idx, 1);
+          row.querySelector('[data-action="remove"]').addEventListener('click', () => {
+            state.activeSorts.splice(idx, 1);
             renderSectorDetailView();
           });
 
-          row.append(badge, fieldSelect, dirBtn, moveUp, moveDown, removeBtn);
-          els.sortLayersContainer.appendChild(row);
+          els.activeSortsContainer.appendChild(row);
         });
 
-        els.activeSortSummary.textContent = 'Chain: ' + state.sortLayers.map((l, i) => `${i + 1}) ${l.field} (${l.dir})`).join(' → ');
+        els.sortSummaryText.textContent =
+          'Sorted by: ' +
+          state.activeSorts
+            .map((r, i) => `${i + 1}) ${SORT_CHIP_LABELS[`${r.field}:${r.dir}`] || r.field}`)
+            .join(' → ');
       }
 
       function renderSectorDetailView() {
-        const sectorRows = state.rows.filter(r => r.sector === state.activeSector);
-        const careers = Array.from(new Set(sectorRows.map(r => r.career))).sort((a, b) => a.localeCompare(b));
+        const sectorPositions = state.positions.filter(p => p.sector === state.activeSector);
+        els.breadcrumbSectorName.textContent = state.activeSector;
 
-        els.activeSectorTitle.textContent = state.activeSector;
-        els.activeSectorStats.textContent = `${careers.length} careers (Col B) · ${sectorRows.length} positions (Col C)`;
+        // Build Career Pills with counts
+        const careerCounts = new Map();
+        sectorPositions.forEach(p => {
+          careerCounts.set(p.career, (careerCounts.get(p.career) || 0) + 1);
+        });
+        const sortedCareers = Array.from(careerCounts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
 
-        els.careerFilterSelect.innerHTML = '<option value="All Careers">All Careers in Sector</option>';
-        careers.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c;
-          opt.textContent = c;
-          if (c === state.careerFilter) opt.selected = true;
-          els.careerFilterSelect.appendChild(opt);
+        els.careerPillsContainer.innerHTML = '';
+
+        const makePill = (label, value, count) => {
+          const active = state.selectedCareer === value;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+            active
+              ? 'bg-brand-600 text-white border-brand-600 shadow-xs'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-300 hover:bg-brand-50/40'
+          }`;
+          btn.textContent = `${label} (${count})`;
+          btn.addEventListener('click', () => {
+            state.selectedCareer = value;
+            renderSectorDetailView();
+          });
+          return btn;
+        };
+
+        els.careerPillsContainer.appendChild(makePill('All Careers', 'ALL', sectorPositions.length));
+        sortedCareers.forEach(([career, count]) => {
+          els.careerPillsContainer.appendChild(makePill(career, career, count));
         });
 
-        renderSortBuilder();
-
-        const q = state.search.trim().toLowerCase();
-        const filtered = sectorRows.filter(r => {
-          if (state.careerFilter !== 'All Careers' && r.career !== state.careerFilter) return false;
-          if (!q) return true;
-          return [r.career, r.position, ...r.details].join(' ').toLowerCase().includes(q);
+        // Filter positions
+        const q = state.sectorSearch.trim().toLowerCase();
+        const filtered = sectorPositions.filter(p => {
+          if (state.selectedCareer !== 'ALL' && p.career !== state.selectedCareer) return false;
+          if (state.selectedEducation !== 'ALL' && p.educationCategory !== state.selectedEducation) return false;
+          if (q) {
+            const hay = `${p.position} ${p.career} ${p.educationCategory} ${p.educationRaw} ${p.outlook} ${p.strength}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
         });
 
-        const sorted = sortChained(filtered);
-        els.sectorPositionsCount.textContent = `Showing ${sorted.length} of ${sectorRows.length} positions in ${state.activeSector}`;
-        els.sectorPositionsGrid.innerHTML = '';
+        // Update Top 4 KPI Tiles with sector totals + filtered count
+        renderKPIs(sectorPositions, filtered.length);
+        renderSortControls();
+
+        const sorted = applyChainedSorts(filtered);
+        els.positionsCountText.textContent = `Showing ${sorted.length.toLocaleString()} of ${sectorPositions.length.toLocaleString()} positions in ${state.activeSector}`;
+        els.positionsGrid.innerHTML = '';
 
         if (!sorted.length) {
-          els.sectorPositionsEmpty.classList.remove('hidden');
+          els.positionsEmptyState.classList.remove('hidden');
           return;
         }
-        els.sectorPositionsEmpty.classList.add('hidden');
+        els.positionsEmptyState.classList.add('hidden');
 
         sorted.forEach(item => {
           const card = document.createElement('article');
@@ -1060,90 +1293,106 @@
 
           card.innerHTML = `
             <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 truncate">${escapeHtml(item.career)}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 shrink-0">${escapeHtml(item.demandText || 'N/A')}</span>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 truncate">
+                  ${escapeHtml(item.career)}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 shrink-0">
+                  ${escapeHtml(item.educationCategory)}
+                </span>
               </div>
-              <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">${escapeHtml(item.position)}</h3>
-              <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
-                <div class="flex justify-between gap-2">
-                  <span class="text-slate-500">Education:</span>
-                  <span class="font-semibold text-slate-800 text-right">${escapeHtml(item.educationText || 'N/A')}</span>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">
+                ${escapeHtml(item.position)}
+              </h3>
+              <div class="mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Average Salary</span>
+                  <span class="font-bold text-emerald-700">${escapeHtml(item.salaryDisplay)}</span>
                 </div>
-                <div class="flex justify-between gap-2">
-                  <span class="text-slate-500">Salary / Wage:</span>
-                  <span class="font-bold text-emerald-700 text-right">${escapeHtml(item.salaryText || item.wageText || 'N/A')}</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Average Wage</span>
+                  <span class="font-semibold text-slate-800">${escapeHtml(item.wageDisplay)}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500">5-Year Outlook</span>
+                  <span class="font-semibold text-slate-800">${escapeHtml(item.outlook)}</span>
                 </div>
               </div>
             </div>
             <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brand-600">
-              <span>Inspect Cols A–J &amp; Job Links</span>
-              <span>&rarr;</span>
+              <span>View Details &amp; Job Postings</span>
+              <span class="group-hover:translate-x-0.5 transition">&rarr;</span>
             </div>
           `;
 
-          const open = () => openDetailModal(item);
-          card.addEventListener('click', open);
+          const openModal = () => openDetailModal(item);
+          card.addEventListener('click', openModal);
           card.addEventListener('keydown', e => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              open();
+              openModal();
             }
           });
-          els.sectorPositionsGrid.appendChild(card);
+          els.positionsGrid.appendChild(card);
         });
       }
 
-      function renderAll() {
-        renderBreadcrumb();
+      function renderApp() {
+        if (!state.positions.length) return;
         if (state.activeSector) {
-          els.sectorView.classList.add('hidden');
+          els.homeView.classList.add('hidden');
           els.sectorDetailView.classList.remove('hidden');
           renderSectorDetailView();
         } else {
           els.sectorDetailView.classList.add('hidden');
-          els.sectorView.classList.remove('hidden');
-          renderSectorsView();
+          els.homeView.classList.remove('hidden');
+          renderHomeView();
         }
       }
 
-      // ==========================================
-      // MODALS & HELPERS
-      // ==========================================
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
+      // ==========================================================
+      // MODALS: POSITION DETAIL & CURATED SOURCES
+      // ==========================================================
       function openDetailModal(item) {
-        els.modalHierarchy.textContent = `${item.sector} > ${item.career} > ${item.position}`;
+        els.modalBreadcrumb.textContent = `${item.sector}  /  ${item.career}`;
         els.modalTitle.textContent = item.position;
         els.modalSector.textContent = item.sector;
         els.modalCareer.textContent = item.career;
-        els.modalPosition.textContent = item.position;
 
-        els.modalFieldsGrid.innerHTML = '';
-        for (let i = 0; i < 7; i++) {
-          const label = state.djLabels[i] || DEFAULT_DJ_LABELS[i];
-          const val = item.details[i] || '—';
+        const eduDisplay =
+          item.educationRaw && item.educationRaw.toLowerCase() !== item.educationCategory.toLowerCase()
+            ? `${item.educationCategory} (${item.educationRaw})`
+            : item.educationCategory;
+
+        const metrics = [
+          { label: 'Average Annual Salary', value: item.salaryDisplay, highlight: true },
+          { label: 'Average Hourly Wage', value: item.wageDisplay },
+          { label: 'Minimum Education', value: eduDisplay },
+          { label: '5-Year Employment Outlook', value: item.outlook },
+          { label: 'Physical Strength', value: item.strength },
+          { label: 'Emerging Occupation', value: item.emerging },
+          ...item.extraFields
+        ];
+
+        els.modalMetricsGrid.innerHTML = '';
+        metrics.forEach(m => {
           const box = document.createElement('div');
           box.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200/80';
           box.innerHTML = `
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(label)}</div>
-            <div class="text-sm font-semibold text-slate-800 mt-1 whitespace-pre-wrap">${escapeHtml(val)}</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(m.label)}</div>
+            <div class="text-sm font-bold ${m.highlight ? 'text-emerald-700' : 'text-slate-800'} mt-1 break-words">${escapeHtml(m.value)}</div>
           `;
-          els.modalFieldsGrid.appendChild(box);
-        }
+          els.modalMetricsGrid.appendChild(box);
+        });
 
         const q = encodeURIComponent(item.position);
         const loc = encodeURIComponent('Alberta, Canada');
+        const slug = encodeURIComponent(item.position.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+
         const boards = [
-          { name: 'Indeed AB', url: `https://ca.indeed.com/jobs?q=${q}&l=${loc}` },
+          { name: 'Indeed', url: `https://ca.indeed.com/jobs?q=${q}&l=${loc}` },
           { name: 'LinkedIn', url: `https://www.linkedin.com/jobs/search/?keywords=${q}&location=${loc}` },
-          { name: 'Glassdoor', url: `https://www.glassdoor.ca/Job/alberta-${encodeURIComponent(item.position.toLowerCase().replace(/\s+/g, '-'))}-jobs-SRCH_IL.0,7_IS3546.htm` },
+          { name: 'Glassdoor', url: `https://www.glassdoor.ca/Job/alberta-${slug}-jobs-SRCH_IL.0,7_IS3546.htm` },
           { name: 'Job Bank', url: `https://www.jobbank.gc.ca/jobsearch/jobsearch?searchstring=${q}&locationstring=Alberta` },
           { name: 'Google Jobs', url: `https://www.google.com/search?q=${encodeURIComponent(item.position + ' jobs Alberta')}` }
         ];
@@ -1154,7 +1403,7 @@
           a.href = b.url;
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
-          a.className = 'px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold border border-brand-200/70 transition';
+          a.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs sm:text-sm font-semibold border border-brand-200/80 transition';
           a.textContent = `${b.name} ↗`;
           els.modalJobLinks.appendChild(a);
         });
@@ -1168,160 +1417,165 @@
         document.body.classList.remove('overflow-hidden');
       }
 
-      function openSourceModal() {
-        els.sheetUrlInput.value = state.sheetUrl;
-        els.sourceModal.classList.remove('hidden');
+      function openSourcesModal() {
+        els.sourcesListContainer.innerHTML = '';
+        SOURCES_LIST.forEach(src => {
+          const card = document.createElement('a');
+          card.href = src.url;
+          card.target = '_blank';
+          card.rel = 'noopener noreferrer';
+          card.className = 'block p-4 rounded-2xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50/30 transition group';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-sm font-bold text-slate-900 group-hover:text-brand-600 transition">${escapeHtml(src.name)}</div>
+                <div class="text-xs text-brand-600 font-medium mt-0.5 break-all">${escapeHtml(src.url)}</div>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${escapeHtml(src.description)}</p>
+              </div>
+              <span class="text-brand-600 font-bold text-sm shrink-0">↗</span>
+            </div>
+          `;
+          els.sourcesListContainer.appendChild(card);
+        });
+
+        els.sourcesModal.classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
       }
 
-      function closeSourceModal() {
-        els.sourceModal.classList.add('hidden');
+      function closeSourcesModal() {
+        els.sourcesModal.classList.add('hidden');
         document.body.classList.remove('overflow-hidden');
       }
 
-      function downloadTemplateCsv() {
-        const blob = new Blob([SAMPLE_CSV_TEMPLATE], { type: 'text/csv;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'data.csv';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+      // ==========================================================
+      // NAVIGATION & EVENT BINDINGS
+      // ==========================================================
+      function goHome() {
+        state.activeSector = null;
+        state.selectedCareer = 'ALL';
+        state.selectedEducation = 'ALL';
+        state.sectorSearch = '';
+        state.activeSorts = [];
+        els.sectorSearchInput.value = '';
+        els.educationFilterSelect.value = 'ALL';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      async function handleFileUpload(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          if (applyDataset(text, `Uploaded: ${file.name}`, 'emerald')) {
+            hideAlert();
+          }
+        } catch (err) {
+          showAlert(`Unable to read uploaded file (${err.message}).`, 'rose');
+        }
+        e.target.value = '';
       }
 
       function bindEvents() {
-        els.reloadLocalBtn.addEventListener('click', () => loadLocalThenSheet(true));
-        els.switchSourceBtn.addEventListener('click', openSourceModal);
-        els.closeSourceModalBtn.addEventListener('click', closeSourceModal);
-        els.sourceModal.addEventListener('click', e => {
-          if (e.target === els.sourceModal) closeSourceModal();
-        });
-        els.downloadTemplateBtn.addEventListener('click', downloadTemplateCsv);
+        // Home navigation triggers
+        els.homeBtn.addEventListener('click', goHome);
+        els.navBrandHomeBtn.addEventListener('click', goHome);
+        els.breadcrumbHomeBtn.addEventListener('click', goHome);
+        els.backHomeBtn.addEventListener('click', goHome);
 
-        els.csvFileInput.addEventListener('change', async e => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const text = await file.text();
-          if (applyLoadedCsv(text, `Source: Uploaded (${file.name})`, `Loaded ${file.name}`, 'emerald')) {
-            els.statusAlert.classList.add('hidden');
-          }
-          e.target.value = '';
+        // Sources modal
+        els.sourcesBtn.addEventListener('click', openSourcesModal);
+        els.closeSourcesModalBtn.addEventListener('click', closeSourcesModal);
+        els.sourcesModal.addEventListener('click', e => {
+          if (e.target === els.sourcesModal) closeSourcesModal();
         });
 
-        els.loadSheetUrlBtn.addEventListener('click', async () => {
-          const url = els.sheetUrlInput.value.trim();
-          if (!url) return;
-          state.sheetUrl = url;
-          closeSourceModal();
-          setSourceStatus('Loading URL...', url, 'sky');
-          try {
-            const text = await fetchCsv(url);
-            if (applyLoadedCsv(text, 'Source: Google Sheet CSV', `Loaded from ${url}`, 'sky')) {
-              els.statusAlert.classList.add('hidden');
-            }
-          } catch (err) {
-            showAlert(`Could not fetch Google Sheet URL (${err.message}).`, 'rose');
-          }
+        // Reload & Upload CSV
+        els.reloadDataBtn.addEventListener('click', () => loadData(true));
+        els.emptyRetryBtn.addEventListener('click', () => loadData(true));
+        els.csvFileInput.addEventListener('change', handleFileUpload);
+        els.emptyUploadInput.addEventListener('change', handleFileUpload);
+
+        // Alert dismiss
+        els.dismissAlertBtn.addEventListener('click', hideAlert);
+
+        // Home search
+        els.globalSearchInput.addEventListener('input', e => {
+          state.globalSearch = e.target.value;
+          renderHomeView();
         });
+        const clearGlobal = () => {
+          state.globalSearch = '';
+          els.globalSearchInput.value = '';
+          renderHomeView();
+        };
+        els.clearGlobalSearchBtn.addEventListener('click', clearGlobal);
+        els.resetGlobalSearchBtn.addEventListener('click', clearGlobal);
 
-        els.tryLocalAgainBtn.addEventListener('click', () => {
-          closeSourceModal();
-          loadLocalThenSheet(true);
+        // Sector filters
+        els.sectorSearchInput.addEventListener('input', e => {
+          state.sectorSearch = e.target.value;
+          renderSectorDetailView();
         });
-
-        els.applyPastedCsvBtn.addEventListener('click', () => {
-          const text = els.pasteCsvTextarea.value.trim();
-          if (!text) return;
-          if (applyLoadedCsv(text, 'Source: Pasted CSV', 'Loaded manually pasted CSV data.', 'emerald')) {
-            els.statusAlert.classList.add('hidden');
-            closeSourceModal();
-          }
-        });
-
-        els.toggleBannerBtn.addEventListener('click', () => {
-          state.bannerOpen = !state.bannerOpen;
-          els.columnGuidePanel.classList.toggle('hidden', !state.bannerOpen);
-          els.toggleBannerBtn.innerHTML = state.bannerOpen ? 'Column Guide &uarr;' : 'Column Guide &darr;';
-        });
-
-        els.dismissAlertBtn.addEventListener('click', () => els.statusAlert.classList.add('hidden'));
-
-        els.backToSectorsBtn.addEventListener('click', () => {
-          state.activeSector = null;
-          state.careerFilter = 'All Careers';
-          renderAll();
-        });
-
-        els.searchInput.addEventListener('input', e => {
-          state.search = e.target.value;
-          renderAll();
-        });
-
-        els.clearSectorSearchBtn.addEventListener('click', () => {
-          state.search = '';
-          els.searchInput.value = '';
-          renderSectorsView();
-        });
-
-        els.careerFilterSelect.addEventListener('change', e => {
-          state.careerFilter = e.target.value;
+        els.educationFilterSelect.addEventListener('change', e => {
+          state.selectedEducation = e.target.value;
           renderSectorDetailView();
         });
 
-        const resetSector = () => {
-          state.careerFilter = 'All Careers';
-          state.search = '';
-          els.searchInput.value = '';
+        const resetSectorFilters = () => {
+          state.selectedCareer = 'ALL';
+          state.selectedEducation = 'ALL';
+          state.sectorSearch = '';
+          els.sectorSearchInput.value = '';
+          els.educationFilterSelect.value = 'ALL';
           renderSectorDetailView();
         };
-        els.resetSectorFiltersBtn.addEventListener('click', resetSector);
-        els.emptySectorResetBtn.addEventListener('click', resetSector);
+        els.resetSectorFiltersBtn.addEventListener('click', resetSectorFilters);
+        els.emptyPositionsResetBtn.addEventListener('click', resetSectorFilters);
 
-        // Quick-toggle sort chips
+        // Multi-criteria sort chips (toggle on/off or flip direction for same field)
         document.querySelectorAll('.sort-chip').forEach(chip => {
           chip.addEventListener('click', () => {
-            const [field, dir] = chip.dataset.chip.split('-');
-            const existingIdx = state.sortLayers.findIndex(l => l.field === field);
+            const field = chip.dataset.sortField;
+            const dir = chip.dataset.sortDir;
+            const existingIdx = state.activeSorts.findIndex(s => s.field === field);
+
             if (existingIdx !== -1) {
-              if (state.sortLayers[existingIdx].dir === dir) {
-                state.sortLayers.splice(existingIdx, 1);
+              if (state.activeSorts[existingIdx].dir === dir) {
+                state.activeSorts.splice(existingIdx, 1);
               } else {
-                state.sortLayers[existingIdx].dir = dir;
+                state.activeSorts[existingIdx].dir = dir;
               }
             } else {
-              state.sortLayers.push({ id: `s-${Date.now()}-${Math.random()}`, field, dir });
+              state.activeSorts.push({ field, dir });
             }
             renderSectorDetailView();
           });
         });
 
-        els.addSortLayerBtn.addEventListener('click', () => {
-          state.sortLayers.push({ id: `s-${Date.now()}-${Math.random()}`, field: 'demand', dir: 'desc' });
+        els.clearSortsBtn.addEventListener('click', () => {
+          state.activeSorts = [];
           renderSectorDetailView();
         });
 
-        els.clearSortLayersBtn.addEventListener('click', () => {
-          state.sortLayers = [];
-          renderSectorDetailView();
-        });
-
-        els.closeModalBtn.addEventListener('click', closeDetailModal);
+        // Position Detail modal
+        els.closeDetailModalBtn.addEventListener('click', closeDetailModal);
         els.detailModal.addEventListener('click', e => {
           if (e.target === els.detailModal) closeDetailModal();
         });
 
+        // Keyboard Escape closes open modals
         document.addEventListener('keydown', e => {
           if (e.key === 'Escape') {
             if (!els.detailModal.classList.contains('hidden')) closeDetailModal();
-            if (!els.sourceModal.classList.contains('hidden')) closeSourceModal();
+            if (!els.sourcesModal.classList.contains('hidden')) closeSourcesModal();
           }
         });
       }
 
+      // Initialize
       bindEvents();
-      loadLocalThenSheet(false);
+      loadData(false);
     })();
   </script>
 </body>
