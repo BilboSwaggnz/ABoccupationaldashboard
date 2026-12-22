@@ -1104,6 +1104,7 @@
           h.includes('institutions count') ||
           h.includes('matching programs') ||
           h.includes('institutions offering') ||
+          h.includes('emerging') ||
           h.includes('education group')
         );
       }
@@ -1992,7 +1993,6 @@
         const bottomMetrics = [
           { label: '5-Year Employment Outlook', value: item.outlook },
           { label: 'Physical Strength', value: item.strength },
-          { label: 'Emerging Occupation', value: item.emerging },
           ...item.extraFields
         ];
 
