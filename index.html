@@ -77,18 +77,18 @@
           <span class="hidden sm:inline">Reload Data</span>
         </button>
 
-        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700/90 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Upload data.csv or programs_resolved.json">
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700/90 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Upload data.csv and/or programs_resolved.json">
           <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0l-4 4m4-4l4 4" />
           </svg>
           <span class="hidden sm:inline">Upload Data</span>
-          <input id="csvFileInput" type="file" accept=".csv,.json,.txt,text/csv,application/json" multiple class="hidden" />
+          <input id="csvFileInput" type="file" accept=".csv,.txt,.json,text/csv,application/json" multiple class="hidden" />
         </label>
       </div>
     </div>
   </nav>
 
-  <!-- DARK HERO HEADER & DYNAMIC TOP 4 KPI TILES -->
+  <!-- DARK HERO HEADER & DYNAMIC TOP 5 KPI TILES -->
   <header class="bg-slate-900 text-white border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <div class="mb-6">
@@ -100,20 +100,20 @@
           <span id="sourceBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium">
             Connecting...
           </span>
-          <span id="programsBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-xs font-medium">
-            Loading programs...
+          <span id="programsBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium">
+            Loading program links...
           </span>
         </div>
         <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
           Alberta Job Market &amp; Career Explorer
         </h1>
         <p class="text-slate-400 text-sm sm:text-base mt-1.5 max-w-3xl">
-          Explore Alberta sectors, drill into career pathways and positions, compare minimum education requirements and salaries, browse direct Alberta post-secondary program links, and search live provincial job boards.
+          Explore Alberta sectors, drill into career pathways and positions, compare minimum education requirements, direct program links, and salaries, and search live provincial job boards.
         </p>
       </div>
 
-      <!-- DYNAMIC 4 SUMMARY KPI TILES -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <!-- DYNAMIC 5 SUMMARY KPI TILES -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         <!-- Tile 1: Total Positions -->
         <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Total Positions</div>
@@ -141,6 +141,13 @@
           <div id="kpiAvgSalary" class="text-2xl sm:text-3xl font-extrabold text-emerald-300">N/A</div>
           <p id="kpiAvgWage" class="text-xs text-slate-400 mt-1.5">Avg. hourly wage: N/A</p>
         </div>
+
+        <!-- Tile 5: Median Salary & Hourly Wage -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Median Salary</div>
+          <div id="kpiMedianSalary" class="text-2xl sm:text-3xl font-extrabold text-sky-300">N/A</div>
+          <p id="kpiMedianWage" class="text-xs text-slate-400 mt-1.5">Median hourly wage: N/A</p>
+        </div>
       </div>
     </div>
   </header>
@@ -148,7 +155,7 @@
   <!-- MAIN WORKSPACE -->
   <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-    <!-- INLINE STATUS BANNER (NEVER USES alert()) -->
+    <!-- INLINE STATUS BANNER -->
     <div id="statusAlert" class="hidden rounded-2xl border px-4 py-3 text-sm flex items-center justify-between gap-3">
       <span id="statusAlertText"></span>
       <button id="dismissAlertBtn" type="button" class="text-xs font-semibold underline shrink-0 cursor-pointer">Dismiss</button>
@@ -157,7 +164,7 @@
     <!-- LOADING STATE -->
     <section id="loadingState" class="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
       <div class="w-10 h-10 rounded-full border-4 border-brand-200 border-t-brand-600 animate-spin mx-auto mb-4"></div>
-      <h2 class="text-base font-bold text-slate-900">Loading Alberta Occupations &amp; Programs...</h2>
+      <h2 class="text-base font-bold text-slate-900">Loading Alberta Occupations CSV...</h2>
       <p class="text-xs sm:text-sm text-slate-500 mt-1">Fetching live data from your repository.</p>
     </section>
 
@@ -171,7 +178,7 @@
       <div class="max-w-md mx-auto">
         <h2 class="text-lg font-extrabold text-slate-900">No CSV Data Loaded</h2>
         <p class="text-sm text-slate-500 mt-1">
-          Could not automatically load <code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-slate-700">data.csv</code> or the published spreadsheet. Upload your CSV (and optionally <code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-slate-700">programs_resolved.json</code>) to explore all sectors and occupations.
+          Could not automatically load <code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-slate-700">data.csv</code> or the published spreadsheet. Upload your CSV (and optionally <code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-slate-700">programs_resolved.json</code>) directly to explore all sectors and occupations.
         </p>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -180,7 +187,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0l-4 4m4-4l4 4" />
           </svg>
           Upload CSV / JSON Files
-          <input id="emptyUploadInput" type="file" accept=".csv,.json,.txt,text/csv,application/json" multiple class="hidden" />
+          <input id="emptyUploadInput" type="file" accept=".csv,.txt,.json,text/csv,application/json" multiple class="hidden" />
         </label>
         <button id="emptyRetryBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
           Retry Load
@@ -197,7 +204,7 @@
         <div>
           <h2 class="text-xl font-extrabold text-slate-900">Alberta Sectors</h2>
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Select any sector tile to view its careers, positions, education tiers, direct program links, and multi-criteria sorting.
+            Select any sector tile to view its careers, positions, education tiers, program links, and multi-criteria sorting.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
@@ -334,7 +341,7 @@
       </div>
 
       <!-- Positions Grid -->
-      <div id="positionsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-start"></div>
+      <div id="positionsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
 
       <!-- Empty Positions State -->
       <div id="positionsEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
@@ -350,7 +357,7 @@
   <footer class="bg-white border-t border-slate-200 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <span>Alberta Job Market &amp; Career Explorer</span>
-      <span>Powered by live CSV occupational data, Alberta post-secondary programs &amp; job boards</span>
+      <span>Powered by live CSV occupational data, Alberta institution directories &amp; provincial job boards</span>
     </div>
   </footer>
 
@@ -388,22 +395,10 @@
             </div>
           </div>
 
-          <!-- Key Metrics Grid -->
+          <!-- Key Metrics Grid (includes Minimum Education + Programs Dropdown) -->
           <div>
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Occupation Profile Details</h3>
             <div id="modalMetricsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-          </div>
-
-          <!-- Alberta Education Programs Section -->
-          <div id="modalProgramsSection" class="hidden pt-4 border-t border-slate-200 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Alberta Education Programs &amp; Institutions</h3>
-                <p id="modalProgramsSub" class="text-xs text-slate-500 mt-0.5"></p>
-              </div>
-              <input id="modalProgramSearch" type="text" placeholder="Filter programs or schools..." class="hidden w-full sm:w-56 px-3 py-1.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-            </div>
-            <div id="modalProgramsList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
           </div>
 
           <!-- Live Alberta Job Search Links -->
@@ -456,17 +451,12 @@
         {
           name: 'Alberta Learning Information Service (ALIS)',
           url: 'https://alis.alberta.ca/',
-          description: 'Official Government of Alberta resource for occupational profiles, wage and salary statistics, minimum education requirements, and career planning.'
-        },
-        {
-          name: 'ALIS Post-Secondary Programs Directory',
-          url: 'https://alis.alberta.ca/occinfo/post-secondary-programs/',
-          description: 'Comprehensive directory of post-secondary programs, certificates, diplomas, and degrees offered across Alberta institutions.'
+          description: 'Official Government of Alberta resource for occupational profiles, wage and salary statistics, minimum education requirements, and post-secondary program directories.'
         },
         {
           name: 'Tradesecrets Alberta',
           url: 'https://tradesecrets.alberta.ca/',
-          description: 'Official Alberta Apprenticeship and Industry Training portal for designated trades, apprenticeship pathways, and technical training.'
+          description: 'Official Alberta Apprenticeship and Industry Training portal for designated trades, apprenticeship pathways, and certification requirements.'
         }
       ];
 
@@ -479,9 +469,8 @@
         'title:asc': 'Title: A → Z'
       };
 
-      // Curated high-precision occupation-to-program matching rules
-      // Each rule: [occupationTitleRegex, programIncludeRegex, programExcludeRegexOrNull]
-      const PROGRAM_MATCH_RULES = [
+      // Curated occupation-to-program matching rules for programs_resolved.json
+      const PROGRAM_RULES = [
         // Physicians, Dentists & Primary Care
         [/^Dentist$/i, /Doctor of Dental Surgery|Dentistry/i, null],
         [/^Family Physician$|^Specialist Physician$|^Podiatric Physician$|^Anesthesiologist$|^Psychiatrist$|^Surgeon$/i, /Doctor of Medicine/i, null],
@@ -504,7 +493,7 @@
         [/^Occupational Therapist$/i, /Occupational Therapy/i, /Assistant/i],
         [/Speech-Language Pathologist|Audiologist/i, /Speech.?Language Pathology|Speech Pathology and Audiology/i, /Assistant/i],
         [/Speech-Language Assistant/i, /Speech.?Language Pathologist Assistant/i, null],
-        [/Occupational.*Assistant|Physiotherap.*Assistant|Rehabilitation.*Assistant|Therapy Assistant/i, /Therapist Assistant|Therapy Assistant|Rehabilitation Assistant/i, null],
+        [/Occupational.*Assistant|Physiotherap.*Assistant|Physical Therapist Assistant|Rehabilitation.*Assistant|Therapy Assistant/i, /Therapist Assistant|Therapy Assistant|Rehabilitation Assistant/i, null],
         [/Recreation Therapist/i, /Therapeutic Recreation/i, null],
         [/Recreation Therapy Aide/i, /Recreation Therapy Aide|Therapeutic Recreation/i, null],
         [/Prosthetist and Orthotist/i, /Prosthetics and Orthotics/i, null],
@@ -518,13 +507,11 @@
         [/Herbalist/i, /Herbal/i, null],
         [/Dietitian|Nutritionist/i, /Nutrition|Food Science/i, null],
         [/Kinesiologist/i, /Kinesiology/i, null],
-        [/Ergonomist/i, /Kinesiology|Occupational Health and Safety/i, null],
         [/Psychologist/i, /Doctor of Psychology|Clinical Psychology|Master of Counselling|Counselling Psychology|Educational Psychology|Master of Arts.*Psychology|Master of Science.*Psychology/i, null],
         [/Counsellor|Counselor|Addictions Counsellor/i, /Counselling|Counselor|Addictions Counselling|Couple and Family Therapy/i, null],
         [/Social Worker/i, /Social Work/i, null],
-        [/Gerontological Specialist/i, /Gerontology/i, null],
         [/Health Service Administrator|Health Services Manager/i, /Health Services Management|Healthcare Leadership|Healthcare Manager|Health Care Leadership/i, null],
-        [/Health Information|Health Records/i, /Health Information Management|Health Data Analytics/i, null],
+        [/Health Information.*|Health Records/i, /Health Information Management|Health Data Analytics/i, null],
 
         // Dental, Optical, Pharmacy & Diagnostics
         [/Dental Hygienist/i, /Dental Hygiene/i, null],
@@ -542,7 +529,7 @@
         [/Magnetic Resonance Technologist/i, /Magnetic Resonance Imaging/i, null],
         [/Nuclear Medicine Technologist/i, /Nuclear Medicine Technology/i, null],
         [/Radiation Therapist/i, /Radiation Therapy/i, null],
-        [/Medical Radiation Technologist|Radiologic|X-Ray/i, /Medical Radiologic|Radiation Therapy|Magnetic Resonance|Nuclear Medicine|Computed Tomography|Medical Imaging/i, null],
+        [/Medical Radiation Technologist|Radiologic|X-Ray/i, /Medical Radiologic|Radiation Therapy|Magnetic Resonance|Nuclear Medicine|Computed Tomography|Medical Imaging|Laboratory and X-Ray/i, null],
         [/Cardiology Technologist/i, /Cardiology Technolog|Cardiovascular Technology/i, null],
         [/Hearing Aid Practitioner/i, /Hearing Aid Practitioner/i, null],
         [/Medical Device Reprocessing/i, /Medical Device Reprocessing/i, null],
@@ -563,12 +550,13 @@
         [/Foreign Service Officer/i, /International Relations|Political Science|Global Development Studies/i, null],
         [/Emergency Management|Disaster/i, /Emergency Management|Disaster and Emergency Management/i, null],
 
-        // Education, Libraries, Museums & Social Sciences
+        // Education, Libraries & Museums
         [/Elementary School Teacher/i, /Bachelor of Education.*Elementary|Elementary Education|Early Years/i, null],
         [/Secondary School Teacher|High School Teacher/i, /Bachelor of Education.*Secondary|Secondary Education/i, null],
         [/Special Needs Teacher|Special Education/i, /Special Education|Inclusive Education/i, null],
         [/English as a Second Language Teacher/i, /TESL|TESOL|Teaching English as a Second Language/i, null],
         [/Early Childhood Educator|Child Care/i, /Early Childhood|Early Learning and Child Care|Early Learning and Childcare/i, null],
+        [/Child and Youth Care/i, /Child and Youth Care/i, null],
         [/Educational Assistant|Teacher Assistant|Teaching Assistant/i, /Education Assistant|Educational Assistant/i, null],
         [/Instructional Designer/i, /Instructional Design|Curriculum Development|e-Learning|Educational Technology/i, null],
         [/College, Technical or Vocational Instructor/i, /Adult Learning|Adult Educator|Adult and Community Education|Master Instructor/i, null],
@@ -577,10 +565,6 @@
         [/Library Technician|Library Assistant/i, /Library.*Information Technology|Library Training/i, null],
         [/Archivist/i, /Library.*Information Studies|Heritage Resource Management|Collections Management/i, null],
         [/Conservator|Museum Technician|Curator/i, /Cultural Resource Management|Heritage Resource Management|Art History and Museum Studies|Collections Management/i, null],
-        [/Anthropologist/i, /\bAnthropology\b/i, null],
-        [/Historian/i, /\bHistory\b/i, /Art History|Music History/i],
-        [/Sociologist/i, /\bSociology\b/i, null],
-        [/Demographer/i, /\bSociology\b|\bStatistics\b|Population Studies/i, null],
 
         // Engineering, Architecture & Geomatics
         [/^Architect$/i, /Master of Architecture|Bachelor of Science.*Architecture|Graduate Diploma.*Architecture/i, null],
@@ -603,7 +587,6 @@
         [/Architectural Technologist|Architectural Technician/i, /Architectural Technolog|Architectural Design|Engineering Design and Architectural/i, null],
         [/Civil Engineering Technologist/i, /Civil Engineering Technology/i, null],
         [/Electrical Engineering Technologist|Electronics Engineering Technologist/i, /Electrical Engineering Technology|Electronics Engineering Technology/i, null],
-        [/Telecommunications Technologist/i, /Electronics Engineering Technology|Communication Technician|Network Systems/i, null],
         [/Mechanical Engineering Technologist|Mechanical Design Technologist/i, /Mechanical Engineering Technology/i, null],
         [/Chemical Engineering Technologist|Chemical Technologist/i, /Chemical Engineering Technology|Chemical Technology|Chemical Laboratory/i, null],
         [/Materials Engineering Technologist/i, /Materials Engineering Technology/i, null],
@@ -626,7 +609,7 @@
         [/Well Testing/i, /Well Testing Services/i, null],
         [/Alternative Energy Technologist|Renewable Energy|Solar Installer/i, /Renewable Energy|Sustainable Energy/i, null],
         [/Wind Turbine Technician/i, /Wind Turbine Technician/i, null],
-        [/Water.*Wastewater|Hydrometric/i, /Water.*Wastewater|Integrated Water Management|Water Resource/i, null],
+        [/Water.*Wastewater/i, /Water.*Wastewater|Integrated Water Management|Water Resource/i, null],
 
         // Aviation & Transportation
         [/Pilot|Flight Instructor/i, /Commercial Pilot|Commercial Helicopter Pilot|Airline Transport Pilot|Flight Instructor|Aviation|Instrument Rating|Multi.?Engine/i, null],
@@ -674,7 +657,7 @@
         [/Instrumentation and Control Technician/i, /Instrumentation and Control Technician|Industrial Instrumentation/i, null],
         [/Electric Motor Systems Technician/i, /Electric Motor Systems Technician/i, null],
         [/Communication Technician/i, /Communication Technician/i, null],
-        [/Landscape Horticulturist|Horticulturist|Arborist|Greenhouse or Nursery/i, /Landscape Horticulturist|Horticulture|Arboriculture|Turfgrass/i, null],
+        [/Landscape Horticulturist|Horticulturist|Arborist/i, /Landscape Horticulturist|Horticulture|Arboriculture|Turfgrass/i, null],
         [/Water Well Driller/i, /Water Well Driller|Water Management and Drilling/i, null],
         [/Overhead Door Technician/i, /Overhead Door Technician/i, null],
         [/Cathodic Protection Technician/i, /Cathodic Protection Technician/i, null],
@@ -695,21 +678,26 @@
         [/Funeral Director|Embalmer/i, /Funeral|Embalmer/i, null],
 
         // Natural & Applied Sciences & Agriculture
-        [/Pharmacologist|Toxicologist/i, /Pharmacology|Chemistry|Environmental Science/i, null],
+        [/Pharmacologist/i, /Pharmacology/i, null],
         [/Physiologist/i, /Physiology/i, null],
         [/Biotechnologist/i, /Biotechnology/i, null],
         [/Biochemist/i, /Biochemistry/i, null],
         [/Microbiologist|Cell Biologist|Molecular Biologist|Geneticist|Entomologist|Zoologist|Botanist|Biologist|Ecologist/i, /Biological Sciences|Biology|Zoology|Plant Biology|Cell Biology|Microbial Biology/i, /Education/i],
-        [/Hazardous Waste|Environmental.*Scientist|Environmental.*Technologist|Conservation/i, /Environmental Science|Environmental Technology|Environmental Management|Environmental Remediation|Conservation/i, null],
-        [/Interpretive Naturalist/i, /Environmental Sciences|Conservation|Ecotourism and Outdoor Leadership/i, null],
+        [/Environmental.*Scientist|Environmental.*Technologist|Environmental Auditor|Conservation/i, /Environmental Science|Environmental Technology|Environmental Management|Conservation/i, null],
         [/Geologist|Geophysicist|Geoscientist/i, /Geology|Geophysics|Geoscience|Earth and Atmospheric/i, null],
         [/Geographer/i, /\bGeography\b/i, null],
         [/Hydrologist/i, /Water Resource Management|Integrated Water Management|Earth and Atmospheric/i, null],
         [/Meteorologist/i, /Earth and Atmospheric Sciences/i, null],
         [/Chemist$/i, /\bChemistry\b|Biochemistry/i, /Education/i],
         [/Physicist|Astronomer/i, /\bPhysics\b|Astrophysics/i, /Education/i],
-        [/Mathematician|Statistician|Actuary|Operations Research Analyst/i, /Mathematics|Statistics|Actuarial Science|Management Science/i, /Education/i],
+        [/Mathematician|Statistician|Actuary|Operations Research Analyst|Biostatistician/i, /Mathematics|Statistics|Actuarial Science|Management Science/i, /Education/i],
         [/Economist/i, /\bEconomics\b/i, null],
+        [/Anthropologist/i, /Anthropology/i, null],
+        [/Sociologist/i, /Sociology/i, null],
+        [/Historian/i, /\bHistory\b/i, /Art History/i],
+        [/Political Scientist/i, /Political Science/i, null],
+        [/Linguist|Translator|Language Interpreter/i, /Linguistics/i, null],
+        [/Sign Language Interpreter/i, /Sign Language/i, null],
         [/Forester|Forestry/i, /Forestry|Forest Technology|Forest Business/i, null],
         [/Dairy Producer/i, /Dairy Science|Animal Science Technology/i, null],
         [/Livestock.*Producer|Rancher|Farmer|Agronomist|Agrologist|Agricultural/i, /Agriculture|Agronomy|Agribusiness|Crop Science|Crop Technology|Animal Science|Precision Agriculture/i, null],
@@ -719,65 +707,53 @@
         [/Accountant|Auditor/i, /Accounting|Bachelor of Commerce.*Accounting|Bachelor of Business Administration.*Accounting/i, /Assistant/i],
         [/Bookkeeper|Accounting Technician|Accounting Clerk/i, /Bookkeeping|Accounting Technician|Accounting Assistant|Accounting and Payroll/i, null],
         [/Payroll/i, /Payroll/i, null],
-        [/Financial Planner|Financial Advisor|Investment|Financial Analyst/i, /Finance|Financial Planning|Financial Services/i, null],
-        [/Management Consultant/i, /Master of Business Administration|Bachelor of Commerce|Bachelor of Business Administration|Business Management/i, null],
+        [/Financial Planner|Financial Advisor|Investment|Financial Analyst|Banking/i, /Finance|Financial Planning|Financial Services/i, null],
         [/Property Assessor|Real Estate|Appraiser/i, /Real Estate/i, null],
         [/Insurance/i, /Insurance/i, null],
         [/Human Resources/i, /Human Resource/i, null],
         [/Supply Chain|Logistics|Purchasing|Procurement/i, /Supply Chain|Logistics|Supply Management/i, null],
         [/Marketing|Market Research|Advertising|Public Relations/i, /Marketing|Public Relations|Communications/i, null],
-        [/Project Manager/i, /Project Management/i, null],
+        [/Project Management|Project Manager/i, /Project Management/i, null],
         [/Operations Manager/i, /Operations Management/i, null],
-        [/Business Analyst/i, /Business Analysis|Business Analyst/i, null],
+        [/Business Analyst|Management Consultant/i, /Business Analysis|Business Analyst|Business Administration/i, null],
         [/Data Scientist|Data Analyst|Data Administrator|Business Intelligence/i, /Data Science|Data Analytics|Business Intelligence|Machine Learning|Artificial Intelligence|Data Management/i, null],
-        [/Cybersecurity|Information Security/i, /Cyber.?Security|Information Security|Network Security/i, null],
-        [/Software Developer|Programmer|Application Developer/i, /Software Development|Computer Programming|Computer Science|Computing Science|Full.?Stack|Mobile App|Object-Oriented/i, null],
+        [/Cyber|Information Security|Systems Security/i, /Cyber.?Security|Information Security|Network Security/i, null],
+        [/Software Developer|Computer Programmer|Interactive Media Programmer|Application Developer/i, /Software Development|Computer Programming|Computer Science|Computing Science|Full.?Stack|Mobile App|Object-Oriented/i, null],
         [/Web Developer|Web Designer|Web Technician/i, /Web Developer|Web Development|Web Design|Web Technologies|Front-End Web|Full.?Stack Web/i, null],
         [/Network Administrator|Systems Administrator|Network Technician/i, /Network Admin|Network Systems|Computer Network|IT Systems Admin|Computer Systems Technology/i, null],
         [/Database Administrator|Database Analyst/i, /Database Admin|Relational Database/i, null],
-        [/Computer Support|Help Desk|IT Support|IT Technician/i, /Computer Support|Help Desk|IT Support|IT Technician|PC Support|PC Service|Information Technology Services/i, null],
+        [/Computer Support|Customer Support Analyst|Computer Service Technician|Help Desk|IT Support|IT Technician/i, /Computer Support|Help Desk|IT Support|IT Technician|PC Support|PC Service|Information Technology Services/i, null],
         [/UX|UI Designer|User Experience/i, /User Experience|UX|Digital Experience Design|Interactive Design/i, null],
-        [/Graphic Designer/i, /Graphic Design|Visual Design|Visual Communications Design/i, null],
+        [/Graphic Designer|Illustrator/i, /Graphic Design|Visual Design|Visual Communications Design/i, null],
         [/Animator|3D|Visual Effects|Game Developer/i, /Animation|Visual Effects|Game Development/i, null],
         [/Interior Designer|Interior Decorator/i, /Interior Design|Interior Decorating/i, null],
         [/Fashion Designer/i, /Fashion Design|Fashion Styling/i, null],
-        [/Journalist|Reporter|Broadcast|Announcer/i, /Journalism|Broadcast|Media Communications|Radio Television/i, null],
-        [/^Editor$/i, /Professional Editing|Writing and Editing|Journalism/i, null],
-        [/Language Interpreter|Translator/i, /Linguistics|Modern Languages|American Sign Language|French|Spanish/i, null],
+        [/Journalist|Reporter|Broadcast/i, /Journalism|Broadcast|Media Communications|Radio Television/i, null],
         [/Film|Video|Cinema|Television/i, /Film|Video Production|Digital Cinema|Broadcast|Television/i, null],
         [/Photographer/i, /Photography/i, null],
         [/Audio|Sound|Recording/i, /Audio|Recording and Production/i, null],
-        [/Musician|Music Teacher|Singer|Composer/i, /\bMusic\b|Musicianship/i, null],
-        [/Actor|Actress|Theatre|Theater|Playwright/i, /Drama|Theatre|Acting|Playwrights/i, null],
+        [/Musician|Music Teacher|Music Conductor|Singer|Composer|Songwriter|Orchestrator/i, /\bMusic\b|Musicianship/i, null],
+        [/Actor|Actress|Theatre|Theater|Playwright|Stage Manager/i, /Drama|Theatre|Acting|Playwrights/i, null],
         [/Dancer|Choreographer/i, /\bDance\b/i, null],
-        [/Event Planner|Event Coordinator|Wedding Planner/i, /Event Management|Event Planning|Wedding and Social Event/i, null],
-        [/Accommodation Manager|Hospitality|Hotel|Tourism|Travel|Tour Guide/i, /Hospitality|Tourism|Travel|Hotels and Accommodation|Ecotourism|Outdoor Adventure Guide/i, null],
+        [/Event Planner|Event Coordinator|Special Event|Wedding Planner/i, /Event Management|Event Planning|Wedding and Social Event/i, null],
+        [/Hospitality|Hotel|Accommodation Manager|Tourism|Travel|Tour Guide|Tour Director/i, /Hospitality|Tourism|Travel|Ecotourism|Outdoor Adventure Guide/i, null],
         [/Occupational Health and Safety|Safety Officer|Health and Safety/i, /Occupational Health and Safety|Health and Safety|Worker Safety/i, null],
-        [/Fitness|Personal Trainer/i, /Personal.*Trainer|Fitness and Wellness|Exercise Science|Kinesiology/i, null],
-        [/Health Coach|Life Coach/i, /Life Coach/i, null],
+        [/Fitness|Personal Trainer|Group Exercise/i, /Personal.*Trainer|Fitness and Wellness|Exercise Science|Kinesiology/i, null],
+        [/Health Coach|Life Coach|Life Skills/i, /Life Coach/i, null],
         [/Administrative Assistant|Executive Assistant|Office Assistant|Office Administrator/i, /Administrative Assistant|Administrative Professional|Administrative Office|Office Administration|Executive Administration/i, null]
       ];
 
-      // Generic words excluded during fallback keyword matching
-      const STOP_WORDS = new Set([
-        'and','or','of','the','in','for','to','with','on','at','by','from','as','a','an',
-        'technologist','technologists','technician','technicians','operator','operators',
-        'installer','installers','professional','professionals','specialist','specialists',
-        'engineer','engineers','engineering','worker','workers','assistant','assistants',
-        'aide','aides','manager','managers','director','directors','coordinator','coordinators',
-        'officer','officers','clerk','clerks','agent','agents','attendant','attendants',
-        'helper','helpers','driver','drivers','supervisor','supervisors','inspector','inspectors',
-        'analyst','analysts','consultant','consultants','advisor','advisors','planner','planners',
-        'designer','designers','developer','developers','programmer','programmers',
-        'administrator','administrators','representative','representatives','associate','associates',
-        'therapist','therapists','doctor','doctors','physician','physicians','teacher','teachers',
-        'instructor','instructors','professor','professors','scientist','scientists',
-        'researcher','researchers','artist','artists','writer','writers','editor','editors',
-        'producer','producers','contractor','contractors','maker','makers','builder','builders',
-        'mechanic','mechanics','personnel','staff','general','services','service','systems','system',
-        'industry','industrial','commercial','residential','municipal','alberta','canada','canadian',
-        'program','certificate','diploma','bachelor','master','arts','science','sciences',
-        'applied','studies','technology','management','administration','business','level','year'
+      const TOKEN_STOP_WORDS = new Set([
+        'and','or','of','in','the','for','to','a','an','as','at','by','with','from',
+        'technologist','technician','operator','installer','professional','specialist',
+        'engineer','worker','assistant','aide','manager','director','coordinator',
+        'officer','clerk','agent','attendant','helper','driver','supervisor','inspector',
+        'analyst','consultant','advisor','planner','designer','developer','programmer',
+        'administrator','representative','associate','therapist','doctor','physician',
+        'teacher','instructor','professor','scientist','researcher','artist','writer',
+        'editor','producer','contractor','maker','builder','mechanic','personnel',
+        'staff','general','services','service','systems','system','industry','industrial',
+        'commercial','residential','municipal','alberta','canada','canadian','senior','junior'
       ]);
 
       // ==========================================================
@@ -785,16 +761,16 @@
       // ==========================================================
       const state = {
         positions: [],           // All parsed positions from CSV
-        programs: [],            // All resolved program records from programs_resolved.json
-        programsLoaded: false,
-        matchCache: new Map(),   // Cached occupation -> matched program list
-        sourceName: '',          // Active CSV source label
+        programs: [],            // Loaded entries from programs_resolved.json
+        programsLoaded: false,   // Whether programs_resolved.json succeeded
+        programMatchCache: new Map(), // position title -> matched program records
+        sourceName: '',
         activeSector: null,      // null = Home (All Sectors); string = Sector Drill-Down
-        globalSearch: '',        // Home view search
-        selectedCareer: 'ALL',   // Sector view career pill filter
-        selectedEducation: 'ALL',// Sector view education dropdown filter
-        sectorSearch: '',        // Sector view keyword search
-        activeSorts: []          // Array of { field, dir } — always empty on sector entry
+        globalSearch: '',
+        selectedCareer: 'ALL',
+        selectedEducation: 'ALL',
+        sectorSearch: '',
+        activeSorts: []          // Always empty upon entering a sector
       };
 
       // ==========================================================
@@ -810,7 +786,7 @@
         sourceBadge: document.getElementById('sourceBadge'),
         programsBadge: document.getElementById('programsBadge'),
 
-        // Top 4 Dynamic KPI Tiles
+        // Top 5 Dynamic KPI Tiles
         kpiPositions: document.getElementById('kpiPositions'),
         kpiPositionsSub: document.getElementById('kpiPositionsSub'),
         kpiSectorLabel: document.getElementById('kpiSectorLabel'),
@@ -820,6 +796,8 @@
         kpiCareersSub: document.getElementById('kpiCareersSub'),
         kpiAvgSalary: document.getElementById('kpiAvgSalary'),
         kpiAvgWage: document.getElementById('kpiAvgWage'),
+        kpiMedianSalary: document.getElementById('kpiMedianSalary'),
+        kpiMedianWage: document.getElementById('kpiMedianWage'),
 
         // States & Alerts
         statusAlert: document.getElementById('statusAlert'),
@@ -864,10 +842,6 @@
         modalSector: document.getElementById('modalSector'),
         modalCareer: document.getElementById('modalCareer'),
         modalMetricsGrid: document.getElementById('modalMetricsGrid'),
-        modalProgramsSection: document.getElementById('modalProgramsSection'),
-        modalProgramsSub: document.getElementById('modalProgramsSub'),
-        modalProgramSearch: document.getElementById('modalProgramSearch'),
-        modalProgramsList: document.getElementById('modalProgramsList'),
         modalJobLinks: document.getElementById('modalJobLinks'),
 
         // Sources Modal
@@ -887,8 +861,8 @@
           .replace(/"/g, '&quot;');
       }
 
-      function normalizeKey(str) {
-        return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      function escapeRegex(str) {
+        return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       }
 
       function formatCurrency(num) {
@@ -917,184 +891,149 @@
       }
 
       // ==========================================================
-      // PROGRAMS_RESOLVED.JSON LOADER & MATCHER
+      // PROGRAMS JSON LOADER & MATCHING ENGINE
       // ==========================================================
-      function preparePrograms(rawRecords) {
-        const cleaned = [];
-        for (let i = 0; i < rawRecords.length; i++) {
-          const r = rawRecords[i] || {};
-          const program = String(r.program || r['Program Title'] || '').trim();
-          const specialization = String(r.specialization || r['Specialization / Stream'] || '').trim();
-          const institution = String(r.institution || r['Institution / School'] || '').trim();
-          const url = String(r.url || r['Direct Program URL'] || r['Program Page Link'] || '').trim();
-          if (!program || !institution) continue;
-
-          const fullTitle = specialization ? `${program} ${specialization}` : program;
-          const displayTitle = specialization && !program.toLowerCase().includes(specialization.toLowerCase())
-            ? `${program} — ${specialization}`
-            : program;
-
-          cleaned.push({
-            program,
-            specialization,
-            institution,
-            url: url || `https://www.google.com/search?q=${encodeURIComponent(institution + ' ' + fullTitle + ' Alberta')}`,
-            fullTitle,
-            displayTitle,
-            searchKey: normalizeKey(`${institution} ${fullTitle}`),
-            progKey: normalizeKey(program),
-            instKey: normalizeKey(institution)
+      function setProgramsDataset(records, label) {
+        if (!Array.isArray(records) || !records.length) return false;
+        state.programs = records
+          .filter(r => r && r.url && String(r.url).startsWith('http'))
+          .map(r => {
+            const program = String(r.program || '').trim();
+            const specialization = String(r.specialization || '').trim();
+            const institution = String(r.institution || '').trim();
+            const url = String(r.url || '').trim();
+            const full = (program + ' ' + specialization).trim();
+            return {
+              program,
+              specialization,
+              institution,
+              url,
+              full,
+              fullLower: full.toLowerCase(),
+              instLower: institution.toLowerCase(),
+              progLower: program.toLowerCase()
+            };
           });
-        }
-        state.programs = cleaned;
-        state.programsLoaded = cleaned.length > 0;
-        state.matchCache.clear();
+        state.programsLoaded = state.programs.length > 0;
+        state.programMatchCache.clear();
 
         if (state.programsLoaded) {
-          els.programsBadge.textContent = `${cleaned.length.toLocaleString()} program links ready`;
-          els.programsBadge.classList.remove('hidden');
+          els.programsBadge.className =
+            'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-medium';
+          els.programsBadge.textContent =
+            label || `${state.programs.length.toLocaleString()} program links ready`;
         }
+        return state.programsLoaded;
       }
 
-      async function loadResolvedPrograms(isManualReload = false) {
+      async function loadProgramsJson(isManualReload = false) {
         const url = isManualReload
           ? `${LOCAL_PROGRAMS_JSON_PATH}?t=${Date.now()}`
           : LOCAL_PROGRAMS_JSON_PATH;
         try {
           const res = await fetch(url, { cache: 'no-store' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const json = await res.json();
-          if (Array.isArray(json) && json.length) {
-            preparePrograms(json);
-            return true;
-          }
-        } catch (err) {
-          console.warn('programs_resolved.json not loaded:', err.message);
+          const data = await res.json();
+          if (setProgramsDataset(data)) return true;
+        } catch (_) {
+          // programs_resolved.json not present yet
+        }
+        if (!state.programsLoaded) {
+          els.programsBadge.className =
+            'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-400 text-xs font-medium';
+          els.programsBadge.textContent = 'Upload programs_resolved.json for links';
         }
         return false;
       }
 
-      function positionRequiresEducation(item) {
-        // Ranks 1 (Less than high school) and 2 (High school) do not require post-secondary education
-        if (item.educationRank === 1 || item.educationRank === 2) return false;
-        return true;
+      function deduplicateAndSortPrograms(list) {
+        const seen = new Set();
+        const out = [];
+        for (let i = 0; i < list.length; i++) {
+          const p = list[i];
+          const key = `${p.instLower}|${p.progLower}|${p.specialization.toLowerCase()}|${p.url}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          out.push(p);
+        }
+        out.sort((a, b) => {
+          const instCmp = a.institution.localeCompare(b.institution);
+          if (instCmp !== 0) return instCmp;
+          const progCmp = a.program.localeCompare(b.program);
+          if (progCmp !== 0) return progCmp;
+          return a.specialization.localeCompare(b.specialization);
+        });
+        return out;
       }
 
-      function getMatchingProgramsForPosition(item) {
-        if (!state.programsLoaded || !positionRequiresEducation(item)) return [];
-        const cacheKey = `${item.position}|${item.educationRaw}|${item.csvInstitutions || ''}`;
-        if (state.matchCache.has(cacheKey)) return state.matchCache.get(cacheKey);
+      function getMatchedProgramsForPosition(item) {
+        if (!state.programsLoaded || !state.programs.length) return [];
+        // Skip post-secondary program links for High school / Less than high school
+        if (item.educationRank === 1 || item.educationRank === 2) return [];
 
-        const title = String(item.position || '').trim();
+        const cacheKey = `${item.position}::${item.csvProgramsRaw || ''}`;
+        if (state.programMatchCache.has(cacheKey)) {
+          return state.programMatchCache.get(cacheKey);
+        }
+
+        const title = item.position || '';
         let matched = [];
 
-        // 1. Try curated high-precision rules first
-        for (let i = 0; i < PROGRAM_MATCH_RULES.length; i++) {
-          const [occRx, incRx, excRx] = PROGRAM_MATCH_RULES[i];
-          if (occRx.test(title)) {
-            matched = state.programs.filter(p => {
-              if (!incRx.test(p.fullTitle)) return false;
-              if (excRx && excRx.test(p.fullTitle)) return false;
-              return true;
-            });
-            if (matched.length) break;
-          }
+        // 1. If the CSV itself contains Matching Programs / Institutions columns, match directly first
+        if (item.csvProgramsList && item.csvProgramsList.length) {
+          const progSet = new Set(item.csvProgramsList.map(s => s.toLowerCase()));
+          const instSet = item.csvInstitutionsList && item.csvInstitutionsList.length
+            ? new Set(item.csvInstitutionsList.map(s => s.toLowerCase()))
+            : null;
+          matched = state.programs.filter(p => {
+            const disp = p.specialization ? `${p.program} (${p.specialization})`.toLowerCase() : p.progLower;
+            const progHit = progSet.has(disp) || progSet.has(p.progLower);
+            if (!progHit) return false;
+            return instSet ? instSet.has(p.instLower) : true;
+          });
         }
 
-        // 2. Exact title substring match in program fullTitle
+        // 2. Curated high-precision rules
         if (!matched.length) {
-          const cleanTitle = title.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*-\s*.*$/, '').trim();
-          if (cleanTitle.length >= 5) {
-            const escaped = cleanTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const rx = new RegExp(`\\b${escaped}\\b`, 'i');
-            matched = state.programs.filter(p => rx.test(p.fullTitle));
-          }
-        }
-
-        // 3. Domain keyword fallback (ignoring generic role words)
-        if (!matched.length) {
-          const cleanTitle = title.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*-\s*.*$/, '').trim();
-          const tokens = normalizeKey(cleanTitle)
-            .split(' ')
-            .filter(t => t.length >= 4 && !STOP_WORDS.has(t));
-
-          if (tokens.length) {
-            const scored = [];
-            for (let i = 0; i < state.programs.length; i++) {
-              const p = state.programs[i];
-              const hay = ` ${p.searchKey} `;
-              let hits = 0;
-              for (let j = 0; j < tokens.length; j++) {
-                if (hay.includes(` ${tokens[j]} `) || hay.includes(` ${tokens[j]}`)) hits++;
-              }
-              const ratio = hits / tokens.length;
-              if ((tokens.length === 1 && hits === 1) || (tokens.length >= 2 && ratio >= 0.6)) {
-                scored.push({ p, ratio, hits });
+          for (let i = 0; i < PROGRAM_RULES.length; i++) {
+            const [occRe, incRe, excRe] = PROGRAM_RULES[i];
+            if (occRe.test(title)) {
+              const hits = state.programs.filter(
+                p => incRe.test(p.full) && (!excRe || !excRe.test(p.full))
+              );
+              if (hits.length) {
+                matched = hits;
+                break;
               }
             }
-            scored.sort((a, b) => b.ratio - a.ratio || b.hits - a.hits);
-            matched = scored.slice(0, 40).map(x => x.p);
           }
         }
 
-        // Deduplicate by (institution + displayTitle) and sort cleanly by Institution then Program
-        const seen = new Set();
-        const deduped = [];
-        for (let i = 0; i < matched.length; i++) {
-          const p = matched[i];
-          const k = `${p.instKey}|${normalizeKey(p.displayTitle)}`;
-          if (seen.has(k)) continue;
-          seen.add(k);
-          deduped.push(p);
-        }
-        deduped.sort((a, b) =>
-          a.institution.localeCompare(b.institution) ||
-          a.displayTitle.localeCompare(b.displayTitle)
-        );
-
-        state.matchCache.set(cacheKey, deduped);
-        return deduped;
-      }
-
-      function renderProgramLinkRows(container, programs, filterText = '') {
-        const q = String(filterText || '').trim().toLowerCase();
-        const visible = q
-          ? programs.filter(p =>
-              p.displayTitle.toLowerCase().includes(q) ||
-              p.institution.toLowerCase().includes(q)
-            )
-          : programs;
-
-        container.innerHTML = '';
-
-        if (!visible.length) {
-          container.innerHTML = '<div class="text-xs text-slate-400 italic py-2 px-1">No programs match that filter.</div>';
-          return;
+        // 3. Exact cleaned occupation title substring match
+        if (!matched.length) {
+          const clean = title.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*-\s*.*$/, '').trim();
+          if (clean.length >= 5) {
+            const re = new RegExp(`\\b${escapeRegex(clean)}\\b`, 'i');
+            matched = state.programs.filter(p => re.test(p.full));
+          }
         }
 
-        const frag = document.createDocumentFragment();
-        visible.forEach(p => {
-          const a = document.createElement('a');
-          a.href = p.url;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          a.className = 'flex items-start justify-between gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200/80 hover:border-brand-400 hover:bg-brand-50/40 transition group/link';
-          a.addEventListener('click', e => e.stopPropagation());
+        // 4. Domain-token fallback (all distinctive title words must match)
+        if (!matched.length) {
+          const rawWords = title.toLowerCase().match(/[a-z]{4,}/g) || [];
+          const tokens = rawWords.filter(w => !TOKEN_STOP_WORDS.has(w));
+          if (tokens.length >= 1) {
+            const tokenRes = tokens.map(w => new RegExp(`\\b${escapeRegex(w)}`, 'i'));
+            const hits = state.programs.filter(p => tokenRes.every(re => re.test(p.fullLower)));
+            if (hits.length > 0 && hits.length <= 80) {
+              matched = hits;
+            }
+          }
+        }
 
-          a.innerHTML = `
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-800 group-hover/link:text-brand-700 leading-snug break-words">
-                ${escapeHtml(p.displayTitle)}
-              </div>
-              <div class="text-[11px] text-slate-500 mt-0.5 truncate">
-                ${escapeHtml(p.institution)}
-              </div>
-            </div>
-            <span class="text-brand-600 font-bold text-xs shrink-0 mt-0.5" aria-hidden="true">&#8599;</span>
-          `;
-          frag.appendChild(a);
-        });
-        container.appendChild(frag);
+        const finalResult = deduplicateAndSortPrograms(matched);
+        state.programMatchCache.set(cacheKey, finalResult);
+        return finalResult;
       }
 
       // ==========================================================
@@ -1152,14 +1091,20 @@
       // ==========================================================
       // FIELD NORMALIZATION (EDUCATION, SALARY, WAGE, OUTLOOK)
       // ==========================================================
-      function isExcludedDemandHeader(headerText) {
+      function isExcludedHeader(headerText) {
         const h = String(headerText || '').toLowerCase();
         return (
           h.includes('3-year') ||
           h.includes('3 year') ||
           h.includes('employment demand') ||
           h.includes('job market') ||
-          h.includes('demand')
+          h.includes('demand') ||
+          h.includes('match status') ||
+          h.includes('programs found') ||
+          h.includes('institutions count') ||
+          h.includes('matching programs') ||
+          h.includes('institutions offering') ||
+          h.includes('education group')
         );
       }
 
@@ -1271,29 +1216,14 @@
         const idxStrength = findHeaderIdx(['physical strength', 'strength']);
         const idxWage = findHeaderIdx(['average wage', 'avg wage', 'hourly wage', 'wage']);
         const idxSalary = findHeaderIdx(['average salary', 'avg salary', 'annual salary', 'salary']);
-        const idxCsvProgs = findHeaderIdx(['matching programs']);
-        const idxCsvInsts = findHeaderIdx(['institutions offering']);
-        const idxMatchStatus = findHeaderIdx(['match status', 'programs found', 'institutions count', 'education group']);
+        const idxMatchingPrograms = findHeaderIdx(['matching programs']);
+        const idxInstitutions = findHeaderIdx(['institutions offering']);
 
         const knownIndices = new Set([
           idxSector, idxCareer, idxPosition,
           idxEmerging, idxOutlook, idxEducation, idxStrength, idxWage, idxSalary,
-          idxCsvProgs, idxCsvInsts, idxMatchStatus
+          idxMatchingPrograms, idxInstitutions
         ].filter(i => i >= 0));
-
-        // Exclude helper metadata columns from extraFields in the modal
-        lowerHeaders.forEach((h, idx) => {
-          if (
-            h.includes('match status') ||
-            h.includes('programs found') ||
-            h.includes('institutions count') ||
-            h.includes('education group') ||
-            h.includes('matching programs') ||
-            h.includes('institutions offering')
-          ) {
-            knownIndices.add(idx);
-          }
-        });
 
         const positions = [];
 
@@ -1320,14 +1250,23 @@
           const outlook = idxOutlook >= 0 ? (cols[idxOutlook] || '').trim() : '';
           const strength = idxStrength >= 0 ? (cols[idxStrength] || '').trim() : '';
           const emerging = idxEmerging >= 0 ? (cols[idxEmerging] || '').trim() : '';
-          const csvInstitutions = idxCsvInsts >= 0 ? (cols[idxCsvInsts] || '').trim() : '';
+
+          const csvProgramsRaw = idxMatchingPrograms >= 0 ? (cols[idxMatchingPrograms] || '').trim() : '';
+          const csvInstRaw = idxInstitutions >= 0 ? (cols[idxInstitutions] || '').trim() : '';
+
+          const csvProgramsList = csvProgramsRaw && csvProgramsRaw !== '—'
+            ? csvProgramsRaw.replace(/\(\+\d+\s+more\)/gi, '').split(';').map(s => s.trim()).filter(Boolean)
+            : [];
+          const csvInstitutionsList = csvInstRaw && csvInstRaw !== '—'
+            ? csvInstRaw.split(';').map(s => s.trim()).filter(Boolean)
+            : [];
 
           const extraFields = [];
           for (let c = 3; c < headers.length; c++) {
             if (knownIndices.has(c)) continue;
-            if (isExcludedDemandHeader(headers[c])) continue;
+            if (isExcludedHeader(headers[c])) continue;
             const val = (cols[c] || '').trim();
-            if (!val || isHotColdValue(val)) continue;
+            if (!val || val === '—' || isHotColdValue(val)) continue;
             extraFields.push({ label: headers[c] || 'Additional Info', value: val });
           }
 
@@ -1347,7 +1286,9 @@
             outlookRank: parseOutlookRank(outlook),
             strength: strength || 'N/A',
             emerging: emerging || 'N/A',
-            csvInstitutions,
+            csvProgramsRaw,
+            csvProgramsList,
+            csvInstitutionsList,
             extraFields
           });
         }
@@ -1372,8 +1313,8 @@
         }
 
         state.positions = parsed;
+        state.programMatchCache.clear();
         state.sourceName = sourceLabel;
-        state.matchCache.clear();
         state.activeSector = null;
         state.globalSearch = '';
         state.selectedCareer = 'ALL';
@@ -1406,62 +1347,84 @@
         }
 
         // Load programs_resolved.json in parallel
-        const programsPromise = loadResolvedPrograms(isManualReload);
+        const programsPromise = loadProgramsJson(isManualReload);
+
         const localUrl = isManualReload ? `${LOCAL_CSV_PATH}?t=${Date.now()}` : LOCAL_CSV_PATH;
+        let csvLoaded = false;
 
         // 1. Try local ./data.csv first
         try {
-          const [text] = await Promise.all([fetchCsvText(localUrl), programsPromise]);
+          const text = await fetchCsvText(localUrl);
+          await programsPromise;
           if (applyDataset(text, 'Live Repository CSV', 'emerald')) {
-            if (isManualReload) showAlert('Reloaded latest data from data.csv and programs_resolved.json.', 'emerald');
-            return;
+            csvLoaded = true;
+            if (isManualReload) showAlert('Reloaded latest data from repository.', 'emerald');
           }
         } catch (_) {
           // Proceed to Google Sheet fallback
         }
 
         // 2. Fallback to published Google Sheet CSV URL
-        try {
-          const sheetUrl = isManualReload ? `${FALLBACK_SHEET_CSV_URL}&t=${Date.now()}` : FALLBACK_SHEET_CSV_URL;
-          const [text] = await Promise.all([fetchCsvText(sheetUrl), programsPromise]);
-          if (applyDataset(text, 'Google Sheet CSV', 'sky')) {
-            return;
+        if (!csvLoaded) {
+          try {
+            const sheetUrl = isManualReload ? `${FALLBACK_SHEET_CSV_URL}&t=${Date.now()}` : FALLBACK_SHEET_CSV_URL;
+            const text = await fetchCsvText(sheetUrl);
+            await programsPromise;
+            if (applyDataset(text, 'Google Sheet CSV', 'sky')) {
+              csvLoaded = true;
+            }
+          } catch (_) {
+            // Proceed to clean empty state
           }
-        } catch (_) {
-          // Proceed to clean empty state
         }
 
-        await programsPromise;
-        els.loadingState.classList.add('hidden');
-        els.homeView.classList.add('hidden');
-        els.sectorDetailView.classList.add('hidden');
-        els.noDataState.classList.remove('hidden');
-        els.sourceBadge.textContent = 'No CSV loaded';
-        els.navDataStatus.textContent = 'Upload CSV to begin';
-        renderKPIs([], null);
+        // 3. Both failed: show clean empty state
+        if (!csvLoaded) {
+          await programsPromise;
+          els.loadingState.classList.add('hidden');
+          els.homeView.classList.add('hidden');
+          els.sectorDetailView.classList.add('hidden');
+          els.noDataState.classList.remove('hidden');
+          els.sourceBadge.textContent = 'No CSV loaded';
+          els.navDataStatus.textContent = 'Upload CSV to begin';
+          renderKPIs([], null);
+        }
       }
 
       // ==========================================================
-      // DYNAMIC TOP 4 KPI TILES (HOME vs. SELECTED SECTOR)
+      // DYNAMIC TOP 5 KPI TILES (HOME vs. SELECTED SECTOR)
       // ==========================================================
+      function computeMedian(values) {
+        if (!values || !values.length) return null;
+        const sorted = [...values].sort((a, b) => a - b);
+        const mid = Math.floor(sorted.length / 2);
+        return sorted.length % 2 === 1
+          ? sorted[mid]
+          : (sorted[mid - 1] + sorted[mid]) / 2;
+      }
+
       function computeAverages(list) {
-        let salSum = 0, salCount = 0;
-        let wageSum = 0, wageCount = 0;
+        let salSum = 0;
+        let wageSum = 0;
+        const salaries = [];
+        const wages = [];
 
         for (let i = 0; i < list.length; i++) {
           if (list[i].salaryNum != null) {
             salSum += list[i].salaryNum;
-            salCount++;
+            salaries.push(list[i].salaryNum);
           }
           if (list[i].wageNum != null) {
             wageSum += list[i].wageNum;
-            wageCount++;
+            wages.push(list[i].wageNum);
           }
         }
 
         return {
-          avgSalary: salCount > 0 ? salSum / salCount : null,
-          avgWage: wageCount > 0 ? wageSum / wageCount : null
+          avgSalary: salaries.length > 0 ? salSum / salaries.length : null,
+          avgWage: wages.length > 0 ? wageSum / wages.length : null,
+          medianSalary: computeMedian(salaries),
+          medianWage: computeMedian(wages)
         };
       }
 
@@ -1470,7 +1433,7 @@
           const all = state.positions;
           const uniqueSectors = new Set(all.map(p => p.sector));
           const uniqueCareers = new Set(all.map(p => `${p.sector}::${p.career}`));
-          const { avgSalary, avgWage } = computeAverages(all);
+          const { avgSalary, avgWage, medianSalary, medianWage } = computeAverages(all);
 
           els.kpiPositions.textContent = all.length.toLocaleString();
           els.kpiPositionsSub.textContent = 'Across all Alberta sectors';
@@ -1485,10 +1448,13 @@
 
           els.kpiAvgSalary.textContent = formatCurrency(avgSalary);
           els.kpiAvgWage.textContent = avgWage ? `Avg. ${formatHourlyWage(avgWage)}` : 'Avg. hourly wage: N/A';
+
+          els.kpiMedianSalary.textContent = formatCurrency(medianSalary);
+          els.kpiMedianWage.textContent = medianWage ? `Median ${formatHourlyWage(medianWage)}` : 'Median hourly wage: N/A';
         } else {
           const list = sectorPositions || state.positions.filter(p => p.sector === state.activeSector);
           const uniqueCareers = new Set(list.map(p => p.career));
-          const { avgSalary, avgWage } = computeAverages(list);
+          const { avgSalary, avgWage, medianSalary, medianWage } = computeAverages(list);
 
           els.kpiPositions.textContent = list.length.toLocaleString();
           if (typeof filteredCount === 'number' && filteredCount !== list.length) {
@@ -1513,6 +1479,9 @@
 
           els.kpiAvgSalary.textContent = formatCurrency(avgSalary);
           els.kpiAvgWage.textContent = avgWage ? `Avg. ${formatHourlyWage(avgWage)}` : 'Avg. hourly wage: N/A';
+
+          els.kpiMedianSalary.textContent = formatCurrency(medianSalary);
+          els.kpiMedianWage.textContent = medianWage ? `Median ${formatHourlyWage(medianWage)}` : 'Median hourly wage: N/A';
         }
       }
 
@@ -1649,7 +1618,9 @@
       }
 
       function applyChainedSorts(list) {
-        if (!state.activeSorts.length) return [...list];
+        if (!state.activeSorts.length) {
+          return [...list];
+        }
         return [...list].sort((a, b) => {
           for (let i = 0; i < state.activeSorts.length; i++) {
             const cmp = compareByRule(a, b, state.activeSorts[i]);
@@ -1728,69 +1699,6 @@
             .join(' → ');
       }
 
-      function buildCardProgramDropdown(matchedPrograms) {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'mt-3 pt-3 border-t border-slate-100';
-        wrapper.addEventListener('click', e => e.stopPropagation());
-
-        const uniqueInsts = new Set(matchedPrograms.map(p => p.institution)).size;
-
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-brand-50/75 hover:bg-brand-100/80 border border-brand-200/80 text-brand-800 text-xs font-semibold transition cursor-pointer';
-        toggleBtn.setAttribute('aria-expanded', 'false');
-        toggleBtn.innerHTML = `
-          <span class="inline-flex items-center gap-1.5 min-w-0 truncate">
-            <svg class="w-3.5 h-3.5 text-brand-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-            </svg>
-            <span class="truncate">Education Programs (${matchedPrograms.length} &middot; ${uniqueInsts} ${uniqueInsts === 1 ? 'school' : 'schools'})</span>
-          </span>
-          <svg class="w-4 h-4 text-brand-600 shrink-0 transition-transform duration-150" data-chevron fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
-        `;
-
-        const panel = document.createElement('div');
-        panel.className = 'hidden mt-2 p-2 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2';
-
-        let rendered = false;
-        let searchInput = null;
-        const listDiv = document.createElement('div');
-        listDiv.className = 'space-y-1.5 max-h-56 overflow-y-auto pr-0.5';
-
-        if (matchedPrograms.length > 6) {
-          searchInput = document.createElement('input');
-          searchInput.type = 'text';
-          searchInput.placeholder = 'Filter by school or program...';
-          searchInput.className = 'w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500';
-          searchInput.addEventListener('click', e => e.stopPropagation());
-          searchInput.addEventListener('input', e => {
-            renderProgramLinkRows(listDiv, matchedPrograms, e.target.value);
-          });
-          panel.appendChild(searchInput);
-        }
-
-        panel.appendChild(listDiv);
-
-        toggleBtn.addEventListener('click', e => {
-          e.stopPropagation();
-          const isOpen = !panel.classList.contains('hidden');
-          if (!isOpen && !rendered) {
-            renderProgramLinkRows(listDiv, matchedPrograms);
-            rendered = true;
-          }
-          panel.classList.toggle('hidden', isOpen);
-          toggleBtn.setAttribute('aria-expanded', String(!isOpen));
-          const chev = toggleBtn.querySelector('[data-chevron]');
-          if (chev) chev.classList.toggle('rotate-180', !isOpen);
-        });
-
-        wrapper.appendChild(toggleBtn);
-        wrapper.appendChild(panel);
-        return wrapper;
-      }
-
       function renderSectorDetailView() {
         const sectorPositions = state.positions.filter(p => p.sector === state.activeSector);
         els.breadcrumbSectorName.textContent = state.activeSector;
@@ -1850,60 +1758,56 @@
         els.positionsEmptyState.classList.add('hidden');
 
         sorted.forEach(item => {
-          const matchedPrograms = getMatchingProgramsForPosition(item);
+          const matchedProgs = getMatchedProgramsForPosition(item);
+          const progChip = matchedProgs.length
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70">${matchedProgs.length} ${matchedProgs.length === 1 ? 'Program' : 'Programs'}</span>`
+            : '';
 
           const card = document.createElement('article');
           card.className = 'bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-brand-300 transition p-5 flex flex-col justify-between cursor-pointer group';
           card.tabIndex = 0;
           card.setAttribute('role', 'button');
 
-          const topDiv = document.createElement('div');
-          topDiv.innerHTML = `
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 truncate">
-                ${escapeHtml(item.career)}
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 shrink-0">
-                ${escapeHtml(item.educationCategory)}
-              </span>
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 truncate">
+                  ${escapeHtml(item.career)}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 shrink-0">
+                  ${escapeHtml(item.educationCategory)}
+                </span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">
+                ${escapeHtml(item.position)}
+              </h3>
+              <div class="mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Average Salary</span>
+                  <span class="font-bold text-emerald-700">${escapeHtml(item.salaryDisplay)}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Average Wage</span>
+                  <span class="font-semibold text-slate-800">${escapeHtml(item.wageDisplay)}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500">5-Year Outlook</span>
+                  <span class="font-semibold text-slate-800">${escapeHtml(item.outlook)}</span>
+                </div>
+              </div>
             </div>
-            <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">
-              ${escapeHtml(item.position)}
-            </h3>
-            <div class="mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-slate-500">Average Salary</span>
-                <span class="font-bold text-emerald-700">${escapeHtml(item.salaryDisplay)}</span>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs font-semibold text-brand-600">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="truncate">View Details &amp; Links</span>
+                ${progChip}
               </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-slate-500">Average Wage</span>
-                <span class="font-semibold text-slate-800">${escapeHtml(item.wageDisplay)}</span>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-slate-500">5-Year Outlook</span>
-                <span class="font-semibold text-slate-800">${escapeHtml(item.outlook)}</span>
-              </div>
+              <span class="group-hover:translate-x-0.5 transition shrink-0">&rarr;</span>
             </div>
           `;
-
-          if (matchedPrograms.length) {
-            topDiv.appendChild(buildCardProgramDropdown(matchedPrograms));
-          }
-
-          const footerDiv = document.createElement('div');
-          footerDiv.className = 'mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brand-600';
-          footerDiv.innerHTML = `
-            <span>View Details &amp; Job Postings</span>
-            <span class="group-hover:translate-x-0.5 transition">&rarr;</span>
-          `;
-
-          card.appendChild(topDiv);
-          card.appendChild(footerDiv);
 
           const openModal = () => openDetailModal(item);
           card.addEventListener('click', openModal);
           card.addEventListener('keydown', e => {
-            if (e.target !== card) return;
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               openModal();
@@ -1927,23 +1831,165 @@
       }
 
       // ==========================================================
-      // MODALS: POSITION DETAIL & CURATED SOURCES
+      // MODALS: POSITION DETAIL (WITH EDUCATION PROGRAMS DROPDOWN)
       // ==========================================================
+      function buildEducationCardWithDropdown(item) {
+        const eduDisplay =
+          item.educationRaw && item.educationRaw.toLowerCase() !== item.educationCategory.toLowerCase()
+            ? `${item.educationCategory} (${item.educationRaw})`
+            : item.educationCategory;
+
+        const matchedProgs = getMatchedProgramsForPosition(item);
+        const requiresMoreEd = item.educationRank !== 1 && item.educationRank !== 2;
+
+        const box = document.createElement('div');
+        box.className = 'sm:col-span-2 p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3';
+
+        const headerHtml = `
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Minimum Education</div>
+            <div class="text-sm font-bold text-slate-900 mt-1 break-words">${escapeHtml(eduDisplay)}</div>
+          </div>
+        `;
+        box.innerHTML = headerHtml;
+
+        if (!requiresMoreEd) {
+          return box;
+        }
+
+        if (!state.programsLoaded) {
+          const note = document.createElement('div');
+          note.className = 'text-xs text-slate-500 bg-white border border-slate-200/80 rounded-xl px-3.5 py-2.5';
+          note.innerHTML = 'Program links are available once <code class="font-mono text-[11px] bg-slate-100 px-1 py-0.5 rounded">programs_resolved.json</code> is uploaded alongside <code class="font-mono text-[11px] bg-slate-100 px-1 py-0.5 rounded">index.html</code> (or via Upload Data).';
+          box.appendChild(note);
+          return box;
+        }
+
+        if (!matchedProgs.length) {
+          const empty = document.createElement('div');
+          empty.className = 'text-xs text-slate-500 bg-white border border-slate-200/80 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2';
+          empty.innerHTML = `
+            <span>No direct Alberta institution program links matched for this role.</span>
+            <a href="https://alis.alberta.ca/occinfo/education-programs/" target="_blank" rel="noopener noreferrer" class="text-brand-600 font-semibold hover:underline">Browse ALIS Programs &nearr;</a>
+          `;
+          box.appendChild(empty);
+          return box;
+        }
+
+        const uniqueSchools = new Set(matchedProgs.map(p => p.institution)).size;
+
+        // Dropdown Toggle Button
+        const dropdownWrap = document.createElement('div');
+        dropdownWrap.className = 'rounded-xl border border-brand-200/90 bg-white overflow-hidden';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.className = 'w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left bg-brand-50/60 hover:bg-brand-50 transition cursor-pointer';
+        toggleBtn.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <svg class="w-4 h-4 text-brand-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
+            <span class="text-xs sm:text-sm font-bold text-brand-900 truncate">
+              Credentials &amp; Program Links (${matchedProgs.length} ${matchedProgs.length === 1 ? 'program' : 'programs'} &middot; ${uniqueSchools} ${uniqueSchools === 1 ? 'institution' : 'institutions'})
+            </span>
+          </div>
+          <svg class="dropdown-chevron w-4 h-4 text-brand-600 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        `;
+
+        // Collapsible Dropdown Panel
+        const panel = document.createElement('div');
+        panel.className = 'hidden border-t border-slate-200/80 p-3 space-y-2.5 bg-white';
+
+        const listContainer = document.createElement('div');
+        listContainer.className = 'max-h-64 overflow-y-auto divide-y divide-slate-100 pr-1';
+
+        const renderProgramItems = (filterText = '') => {
+          const fq = filterText.trim().toLowerCase();
+          const visible = fq
+            ? matchedProgs.filter(p =>
+                p.program.toLowerCase().includes(fq) ||
+                p.specialization.toLowerCase().includes(fq) ||
+                p.institution.toLowerCase().includes(fq)
+              )
+            : matchedProgs;
+
+          listContainer.innerHTML = '';
+          if (!visible.length) {
+            listContainer.innerHTML = '<div class="py-4 text-center text-xs text-slate-400">No programs match that filter.</div>';
+            return;
+          }
+
+          visible.forEach(p => {
+            const a = document.createElement('a');
+            a.href = p.url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = 'flex items-start justify-between gap-3 py-2.5 px-2 rounded-lg hover:bg-brand-50/60 transition group';
+
+            const specHtml = p.specialization
+              ? `<span class="text-slate-500 font-normal"> — ${escapeHtml(p.specialization)}</span>`
+              : '';
+
+            a.innerHTML = `
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-brand-700 leading-snug">
+                  ${escapeHtml(p.program)}${specHtml}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 truncate">
+                  ${escapeHtml(p.institution)}
+                </div>
+              </div>
+              <span class="text-brand-600 font-bold text-xs shrink-0 mt-0.5">&nearr;</span>
+            `;
+            listContainer.appendChild(a);
+          });
+        };
+
+        // Add search box inside dropdown if more than 5 programs
+        if (matchedProgs.length > 5) {
+          const searchInput = document.createElement('input');
+          searchInput.type = 'text';
+          searchInput.placeholder = 'Filter by institution or program name...';
+          searchInput.className = 'w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500';
+          searchInput.addEventListener('input', e => renderProgramItems(e.target.value));
+          panel.appendChild(searchInput);
+        }
+
+        renderProgramItems('');
+        panel.appendChild(listContainer);
+
+        toggleBtn.addEventListener('click', () => {
+          const isOpen = !panel.classList.contains('hidden');
+          panel.classList.toggle('hidden', isOpen);
+          toggleBtn.setAttribute('aria-expanded', String(!isOpen));
+          const chev = toggleBtn.querySelector('.dropdown-chevron');
+          if (chev) chev.classList.toggle('rotate-180', !isOpen);
+        });
+
+        dropdownWrap.appendChild(toggleBtn);
+        dropdownWrap.appendChild(panel);
+        box.appendChild(dropdownWrap);
+
+        return box;
+      }
+
       function openDetailModal(item) {
         els.modalBreadcrumb.textContent = `${item.sector}  /  ${item.career}`;
         els.modalTitle.textContent = item.position;
         els.modalSector.textContent = item.sector;
         els.modalCareer.textContent = item.career;
 
-        const eduDisplay =
-          item.educationRaw && item.educationRaw.toLowerCase() !== item.educationCategory.toLowerCase()
-            ? `${item.educationCategory} (${item.educationRaw})`
-            : item.educationCategory;
-
-        const metrics = [
+        const topMetrics = [
           { label: 'Average Annual Salary', value: item.salaryDisplay, highlight: true },
-          { label: 'Average Hourly Wage', value: item.wageDisplay },
-          { label: 'Minimum Education', value: eduDisplay },
+          { label: 'Average Hourly Wage', value: item.wageDisplay }
+        ];
+
+        const bottomMetrics = [
           { label: '5-Year Employment Outlook', value: item.outlook },
           { label: 'Physical Strength', value: item.strength },
           { label: 'Emerging Occupation', value: item.emerging },
@@ -1951,7 +1997,8 @@
         ];
 
         els.modalMetricsGrid.innerHTML = '';
-        metrics.forEach(m => {
+
+        const appendMetricBox = m => {
           const box = document.createElement('div');
           box.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200/80';
           box.innerHTML = `
@@ -1959,23 +2006,11 @@
             <div class="text-sm font-bold ${m.highlight ? 'text-emerald-700' : 'text-slate-800'} mt-1 break-words">${escapeHtml(m.value)}</div>
           `;
           els.modalMetricsGrid.appendChild(box);
-        });
+        };
 
-        // Populate Alberta Education Programs inside modal
-        const matchedPrograms = getMatchingProgramsForPosition(item);
-        if (matchedPrograms.length) {
-          const uniqueInsts = new Set(matchedPrograms.map(p => p.institution)).size;
-          els.modalProgramsSub.textContent = `${matchedPrograms.length} matching ${matchedPrograms.length === 1 ? 'program' : 'programs'} across ${uniqueInsts} ${uniqueInsts === 1 ? 'institution' : 'institutions'}`;
-          els.modalProgramSearch.value = '';
-          els.modalProgramSearch.classList.toggle('hidden', matchedPrograms.length <= 6);
-          els.modalProgramSearch.oninput = e => {
-            renderProgramLinkRows(els.modalProgramsList, matchedPrograms, e.target.value);
-          };
-          renderProgramLinkRows(els.modalProgramsList, matchedPrograms);
-          els.modalProgramsSection.classList.remove('hidden');
-        } else {
-          els.modalProgramsSection.classList.add('hidden');
-        }
+        topMetrics.forEach(appendMetricBox);
+        els.modalMetricsGrid.appendChild(buildEducationCardWithDropdown(item));
+        bottomMetrics.forEach(appendMetricBox);
 
         const q = encodeURIComponent(item.position);
         const loc = encodeURIComponent('Alberta, Canada');
@@ -2055,20 +2090,19 @@
       }
 
       async function handleFileUpload(e) {
-        const files = Array.from((e.target && e.target.files) || []);
+        const files = Array.from(e.target.files || []);
         if (!files.length) return;
-        let loadedPrograms = false;
         let loadedCsv = false;
+        let loadedJson = false;
 
         for (let i = 0; i < files.length; i++) {
           const file = files[i];
           try {
             const text = await file.text();
             if (file.name.toLowerCase().endsWith('.json')) {
-              const json = JSON.parse(text);
-              if (Array.isArray(json) && json.length) {
-                preparePrograms(json);
-                loadedPrograms = true;
+              const parsed = JSON.parse(text);
+              if (setProgramsDataset(parsed, `${parsed.length.toLocaleString()} program links (${file.name})`)) {
+                loadedJson = true;
               }
             } else {
               if (applyDataset(text, `Uploaded: ${file.name}`, 'emerald')) {
@@ -2080,10 +2114,10 @@
           }
         }
 
-        if (loadedPrograms && !loadedCsv && state.positions.length) {
+        if (loadedJson && !loadedCsv && state.positions.length) {
           renderApp();
-          showAlert(`Loaded ${state.programs.length.toLocaleString()} resolved program links.`, 'emerald');
-        } else if (loadedCsv) {
+          showAlert('Loaded program links from JSON. Click any position tile to view its Education dropdown.', 'emerald');
+        } else if (loadedCsv || loadedJson) {
           hideAlert();
         }
         e.target.value = '';
@@ -2177,6 +2211,7 @@
         });
       }
 
+      // Initialize
       bindEvents();
       loadData(false);
     })();
