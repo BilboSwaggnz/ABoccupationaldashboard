@@ -763,19 +763,79 @@
       // ==========================================================
       // APPLICATION STATE
       // ==========================================================
+      const MY_PLAN_STORAGE_KEY = 'ab_career_my_plan_v1';
+
+      const DURATION_ORDER = [
+        '≈ < 1 Year / Certificate',
+        '≈ 1-2 Years / Diploma',
+        '≈ 2-4 Years / Apprenticeship',
+        "≈ 4 Years / Bachelor's",
+        '≈ 6-8 Years / Graduate'
+      ];
+
+      const SPECIAL_LOCATIONS = [
+        'Online / Distance',
+        'Province-Wide (Trades)',
+        'Other Alberta',
+        'Out of Province'
+      ];
+
+      function sortLocationsList(arr) {
+        return [...arr].sort((a, b) => {
+          const ia = SPECIAL_LOCATIONS.indexOf(a);
+          const ib = SPECIAL_LOCATIONS.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return 1;
+          if (ib !== -1) return -1;
+          return a.localeCompare(b);
+        });
+      }
+
+      function sortDurationsList(arr) {
+        return [...arr].sort((a, b) => {
+          const ia = DURATION_ORDER.indexOf(a);
+          const ib = DURATION_ORDER.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a.localeCompare(b);
+        });
+      }
+
+      function getDurationRank(dur) {
+        const idx = DURATION_ORDER.indexOf(dur);
+        return idx === -1 ? 99 : idx;
+      }
+
       const state = {
-        positions: [],           // All parsed positions from CSV
+        positions: [],           // All parsed positions
         occupationProgramsMap: null, // Curated lookup from occupation_programs.json
         programs: [],            // Fallback entries from programs_resolved.json
         programsLoaded: false,   // Whether program links JSON succeeded
         programMatchCache: new Map(), // position title -> matched program records
+        schoolsIndex: [],        // Reverse index: Institution -> programs -> attached positions
+        schoolsByName: new Map(),
         sourceName: '',
+        viewMode: 'sectors',     // 'sectors' | 'schools' | 'myplan'
         activeSector: null,      // null = Home (All Sectors); string = Sector Drill-Down
         globalSearch: '',
         selectedCareer: 'ALL',
         selectedEducation: 'ALL',
         sectorSearch: '',
-        activeSorts: []          // Always empty upon entering a sector
+        activeSorts: [],         // Always empty upon entering a sector
+        // Education-First (Schools) state
+        activeSchool: null,      // null = Schools Directory; string = School Detail
+        schoolSearch: '',
+        schoolLocation: 'ALL',
+        schoolType: 'ALL',       // 'ALL' | 'degree' | 'diploma'
+        schoolOrg: 'location',   // 'location' | 'az'
+        schoolProgramSearch: '',
+        schoolCareer: 'ALL',
+        schoolDuration: 'ALL',
+        schoolProgramSort: 'career', // 'career' | 'duration' | 'az'
+        // My Plan (Prospective Careers) state
+        prospectiveCareers: new Set(), // normalized lowercase position titles
+        activeModalItem: null
       };
 
       // ==========================================================
@@ -785,6 +845,9 @@
         navBrandHomeBtn: document.getElementById('navBrandHomeBtn'),
         navDataStatus: document.getElementById('navDataStatus'),
         homeBtn: document.getElementById('homeBtn'),
+        schoolsNavBtn: document.getElementById('schoolsNavBtn'),
+        myPlanNavBtn: document.getElementById('myPlanNavBtn'),
+        navPlanCountBadge: document.getElementById('navPlanCountBadge'),
         sourcesBtn: document.getElementById('sourcesBtn'),
         reloadDataBtn: document.getElementById('reloadDataBtn'),
         csvFileInput: document.getElementById('csvFileInput'),
@@ -839,8 +902,61 @@
         positionsEmptyState: document.getElementById('positionsEmptyState'),
         emptyPositionsResetBtn: document.getElementById('emptyPositionsResetBtn'),
 
+        // My Plan Summary Tile
+        myPlanBannerTile: document.getElementById('myPlanBannerTile'),
+        planTileCountPill: document.getElementById('planTileCountPill'),
+        planTileSubtitle: document.getElementById('planTileSubtitle'),
+        openMyPlanFromTileBtn: document.getElementById('openMyPlanFromTileBtn'),
+        planTileKpiStrip: document.getElementById('planTileKpiStrip'),
+        planTileKpiPositions: document.getElementById('planTileKpiPositions'),
+        planTileKpiSectors: document.getElementById('planTileKpiSectors'),
+        planTileKpiCareers: document.getElementById('planTileKpiCareers'),
+        planTileKpiAvgSalary: document.getElementById('planTileKpiAvgSalary'),
+        planTileKpiAvgWage: document.getElementById('planTileKpiAvgWage'),
+        planTileKpiMedianSalary: document.getElementById('planTileKpiMedianSalary'),
+        planTileKpiMedianWage: document.getElementById('planTileKpiMedianWage'),
+
+        // Schools Directory View (Level 1)
+        schoolsView: document.getElementById('schoolsView'),
+        schoolCountText: document.getElementById('schoolCountText'),
+        schoolSearchInput: document.getElementById('schoolSearchInput'),
+        schoolLocationFilter: document.getElementById('schoolLocationFilter'),
+        resetSchoolFiltersBtn: document.getElementById('resetSchoolFiltersBtn'),
+        schoolsDirectoryContainer: document.getElementById('schoolsDirectoryContainer'),
+        schoolsEmptyState: document.getElementById('schoolsEmptyState'),
+        emptySchoolsResetBtn: document.getElementById('emptySchoolsResetBtn'),
+
+        // School Detail View (Level 2)
+        schoolDetailView: document.getElementById('schoolDetailView'),
+        breadcrumbSchoolsBtn: document.getElementById('breadcrumbSchoolsBtn'),
+        breadcrumbSchoolName: document.getElementById('breadcrumbSchoolName'),
+        schoolDetailTypeBadge: document.getElementById('schoolDetailTypeBadge'),
+        schoolDetailLocationBadge: document.getElementById('schoolDetailLocationBadge'),
+        backSchoolsBtn: document.getElementById('backSchoolsBtn'),
+        schoolProgramSearchInput: document.getElementById('schoolProgramSearchInput'),
+        schoolCareerFilter: document.getElementById('schoolCareerFilter'),
+        schoolDurationFilter: document.getElementById('schoolDurationFilter'),
+        resetSchoolProgramFiltersBtn: document.getElementById('resetSchoolProgramFiltersBtn'),
+        schoolProgramsCountText: document.getElementById('schoolProgramsCountText'),
+        schoolProgramsContainer: document.getElementById('schoolProgramsContainer'),
+        schoolProgramsEmptyState: document.getElementById('schoolProgramsEmptyState'),
+        emptySchoolProgramsResetBtn: document.getElementById('emptySchoolProgramsResetBtn'),
+
+        // My Plan View
+        myPlanView: document.getElementById('myPlanView'),
+        myPlanViewCountPill: document.getElementById('myPlanViewCountPill'),
+        exportMyPlanBtn: document.getElementById('exportMyPlanBtn'),
+        clearMyPlanBtn: document.getElementById('clearMyPlanBtn'),
+        myPlanBackSectorsBtn: document.getElementById('myPlanBackSectorsBtn'),
+        myPlanBackSchoolsBtn: document.getElementById('myPlanBackSchoolsBtn'),
+        myPlanGrid: document.getElementById('myPlanGrid'),
+        myPlanEmptyState: document.getElementById('myPlanEmptyState'),
+        emptyPlanGoSectorsBtn: document.getElementById('emptyPlanGoSectorsBtn'),
+        emptyPlanGoSchoolsBtn: document.getElementById('emptyPlanGoSchoolsBtn'),
+
         // Position Detail Modal
         detailModal: document.getElementById('detailModal'),
+        modalPlanToggleBtn: document.getElementById('modalPlanToggleBtn'),
         closeDetailModalBtn: document.getElementById('closeDetailModalBtn'),
         modalBreadcrumb: document.getElementById('modalBreadcrumb'),
         modalTitle: document.getElementById('modalTitle'),
@@ -1429,8 +1545,10 @@
 
         state.positions = parsed;
         state.programMatchCache.clear();
+        buildSchoolsIndex();
         state.sourceName = sourceLabel;
         state.activeSector = null;
+        state.activeSchool = null;
         state.globalSearch = '';
         state.selectedCareer = 'ALL';
         state.selectedEducation = 'ALL';
@@ -1584,7 +1702,309 @@
         };
       }
 
-      function renderKPIs(sectorPositions, filteredCount) {
+      // ==========================================================
+      // MY PLAN (PROSPECTIVE CAREERS) STATE & STORAGE
+      // ==========================================================
+      function normalizePositionKey(title) {
+        return String(title || '').trim().toLowerCase();
+      }
+
+      function loadMyPlanFromStorage() {
+        try {
+          const raw = localStorage.getItem(MY_PLAN_STORAGE_KEY);
+          if (!raw) return;
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            state.prospectiveCareers = new Set(arr.map(normalizePositionKey).filter(Boolean));
+          }
+        } catch (_) {
+          // Ignore storage errors
+        }
+      }
+
+      function saveMyPlanToStorage() {
+        try {
+          localStorage.setItem(MY_PLAN_STORAGE_KEY, JSON.stringify(Array.from(state.prospectiveCareers)));
+        } catch (_) {
+          // Ignore storage errors
+        }
+      }
+
+      function isInMyPlan(positionTitle) {
+        return state.prospectiveCareers.has(normalizePositionKey(positionTitle));
+      }
+
+      function getProspectivePositions() {
+        if (!state.prospectiveCareers.size) return [];
+        return state.positions.filter(p => state.prospectiveCareers.has(normalizePositionKey(p.position)));
+      }
+
+      function updateNavAndPlanIndicators() {
+        const saved = getProspectivePositions();
+        const count = saved.length;
+        els.navPlanCountBadge.textContent = count.toLocaleString();
+        els.navPlanCountBadge.className = count > 0
+          ? 'px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold'
+          : 'px-1.5 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[11px] font-bold';
+
+        // Highlight active nav tab
+        const setTabActive = (btn, active) => {
+          btn.className = active
+            ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 text-white border border-brand-500 text-xs sm:text-sm font-semibold transition cursor-pointer shadow-xs'
+            : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700/90 text-xs sm:text-sm font-semibold transition cursor-pointer';
+        };
+        setTabActive(els.homeBtn, state.viewMode === 'sectors');
+        setTabActive(els.schoolsNavBtn, state.viewMode === 'schools');
+        setTabActive(els.myPlanNavBtn, state.viewMode === 'myplan');
+
+        // Update My Plan summary banner tile (shown on sectors & schools views)
+        const showBanner = state.positions.length > 0 && state.viewMode !== 'myplan';
+        els.myPlanBannerTile.classList.toggle('hidden', !showBanner);
+        if (showBanner) {
+          els.planTileCountPill.textContent = `${count} ${count === 1 ? 'career' : 'careers'} saved`;
+          if (count > 0) {
+            const uniqueSectors = new Set(saved.map(p => p.sector)).size;
+            const uniqueCareers = new Set(saved.map(p => `${p.sector}::${p.career}`)).size;
+            const avgs = computeAverages(saved);
+            els.planTileSubtitle.textContent =
+              'Live 5-KPI summary of your Prospective Careers shortlist. Click Open My Plan to compare or export.';
+            els.planTileKpiStrip.classList.remove('hidden');
+            els.planTileKpiPositions.textContent = count.toLocaleString();
+            els.planTileKpiSectors.textContent = uniqueSectors.toLocaleString();
+            els.planTileKpiCareers.textContent = uniqueCareers.toLocaleString();
+            els.planTileKpiAvgSalary.textContent = formatCurrency(avgs.avgSalary);
+            els.planTileKpiAvgWage.textContent = avgs.avgWage ? `Avg. ${formatHourlyWage(avgs.avgWage)}` : 'Avg. wage: N/A';
+            els.planTileKpiMedianSalary.textContent = formatCurrency(avgs.medianSalary);
+            els.planTileKpiMedianWage.textContent = avgs.medianWage ? `Median ${formatHourlyWage(avgs.medianWage)}` : 'Median wage: N/A';
+          } else {
+            els.planTileSubtitle.innerHTML =
+              'Click <strong>+ My Plan</strong> on any occupation in Sectors or Schools to build your shortlist and compare all 5 KPIs.';
+            els.planTileKpiStrip.classList.add('hidden');
+          }
+        }
+      }
+
+      function updateModalPlanButton(item) {
+        if (!item) return;
+        const saved = isInMyPlan(item.position);
+        els.modalPlanToggleBtn.textContent = saved ? '✓ In My Plan' : '+ My Plan';
+        els.modalPlanToggleBtn.className = saved
+          ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold transition cursor-pointer shadow-xs'
+          : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/50 text-xs sm:text-sm font-semibold transition cursor-pointer';
+      }
+
+      function toggleInMyPlan(positionTitle) {
+        const key = normalizePositionKey(positionTitle);
+        if (!key) return;
+        if (state.prospectiveCareers.has(key)) {
+          state.prospectiveCareers.delete(key);
+        } else {
+          state.prospectiveCareers.add(key);
+        }
+        saveMyPlanToStorage();
+        if (state.activeModalItem && normalizePositionKey(state.activeModalItem.position) === key) {
+          updateModalPlanButton(state.activeModalItem);
+        }
+        renderApp();
+      }
+
+      // ==========================================================
+      // REVERSE INDEX: SCHOOLS -> PROGRAMS -> ATTACHED POSITIONS
+      // ==========================================================
+      function isDegreeProgramEntry(p) {
+        const lv = String(p.level || '').toLowerCase();
+        const full = `${p.program || ''} ${p.specialization || ''}`.toLowerCase();
+        // Exclude aesthetics/beauty "Master of Aesthetics/Esthetics" diplomas
+        if (/master\s+of\s+(aesthetics|esthetics)/i.test(full)) return false;
+        if (lv === 'bachelor' || lv === 'master' || lv === 'doctorate') return true;
+        if (/bachelor|master of|doctor of|juris doctor|ph\.?d/i.test(full)) return true;
+        return false;
+      }
+
+      function buildSchoolsIndex() {
+        const map = new Map();
+        const allPositions = state.positions || [];
+
+        allPositions.forEach(pos => {
+          const matchedProgs = getMatchedProgramsForPosition(pos);
+          if (!matchedProgs.length) return;
+
+          matchedProgs.forEach(p => {
+            const inst = String(p.institution || '').trim();
+            if (!inst) return;
+
+            if (!map.has(inst)) {
+              map.set(inst, {
+                name: inst,
+                location: p.location || 'Other Alberta',
+                isDegreeGranting: /university/i.test(inst),
+                programsMap: new Map(),
+                positionsMap: new Map(),
+                careersSet: new Set(),
+                durationsSet: new Set()
+              });
+            }
+
+            const rec = map.get(inst);
+            if (isDegreeProgramEntry(p)) {
+              rec.isDegreeGranting = true;
+            }
+            if ((!rec.location || rec.location === 'Other Alberta') && p.location) {
+              rec.location = p.location;
+            }
+
+            const dur = p.duration || '≈ 1-2 Years / Diploma';
+            rec.durationsSet.add(dur);
+            rec.positionsMap.set(pos.position.toLowerCase(), pos);
+            rec.careersSet.add(pos.career);
+
+            const progKey = `${(p.program || '').toLowerCase()}|${(p.specialization || '').toLowerCase()}|${p.url}`;
+            if (!rec.programsMap.has(progKey)) {
+              rec.programsMap.set(progKey, {
+                program: p.program || '',
+                specialization: p.specialization || '',
+                url: p.url || '',
+                level: p.level || '',
+                location: p.location || rec.location,
+                duration: dur,
+                attachedPositionsMap: new Map(),
+                careersSet: new Set()
+              });
+            }
+
+            const progRec = rec.programsMap.get(progKey);
+            progRec.attachedPositionsMap.set(pos.position.toLowerCase(), pos);
+            progRec.careersSet.add(pos.career);
+          });
+        });
+
+        const list = Array.from(map.values()).map(rec => {
+          const programs = Array.from(rec.programsMap.values()).map(pr => ({
+            program: pr.program,
+            specialization: pr.specialization,
+            url: pr.url,
+            level: pr.level,
+            location: pr.location,
+            duration: pr.duration,
+            attachedPositions: Array.from(pr.attachedPositionsMap.values()).sort((a, b) => a.position.localeCompare(b.position)),
+            careers: Array.from(pr.careersSet).sort((a, b) => a.localeCompare(b))
+          }));
+
+          programs.sort((a, b) => a.program.localeCompare(b.program) || a.specialization.localeCompare(b.specialization));
+
+          return {
+            name: rec.name,
+            location: rec.location,
+            isDegreeGranting: rec.isDegreeGranting,
+            programs,
+            positions: Array.from(rec.positionsMap.values()).sort((a, b) => a.position.localeCompare(b.position)),
+            careers: Array.from(rec.careersSet).sort((a, b) => a.localeCompare(b)),
+            durations: sortDurationsList(Array.from(rec.durationsSet))
+          };
+        });
+
+        list.sort((a, b) => a.name.localeCompare(b.name));
+        state.schoolsIndex = list;
+        state.schoolsByName = new Map(list.map(s => [s.name, s]));
+      }
+
+      // ==========================================================
+      // DYNAMIC TOP 5 KPI TILES (SECTORS / SCHOOLS / MY PLAN)
+      // ==========================================================
+      function renderKPIs(contextPositions, filteredCount) {
+        if (state.viewMode === 'myplan') {
+          const saved = getProspectivePositions();
+          const uniqueSectors = new Set(saved.map(p => p.sector));
+          const uniqueCareers = new Set(saved.map(p => `${p.sector}::${p.career}`));
+          const { avgSalary, avgWage, medianSalary, medianWage } = computeAverages(saved);
+
+          els.kpiPositions.textContent = saved.length.toLocaleString();
+          els.kpiPositionsSub.textContent = 'Prospective Careers in My Plan';
+
+          els.kpiSectorLabel.textContent = 'Sectors in Plan';
+          els.kpiSectorValue.textContent = uniqueSectors.size.toLocaleString();
+          els.kpiSectorValue.className = 'text-2xl sm:text-3xl font-extrabold text-amber-300 leading-tight';
+          els.kpiSectorSub.textContent = 'Represented in My Plan';
+
+          els.kpiCareers.textContent = uniqueCareers.size.toLocaleString();
+          els.kpiCareersSub.textContent = 'Career pathways in My Plan';
+
+          els.kpiAvgSalary.textContent = formatCurrency(avgSalary);
+          els.kpiAvgWage.textContent = avgWage ? `Avg. ${formatHourlyWage(avgWage)}` : 'Avg. hourly wage: N/A';
+
+          els.kpiMedianSalary.textContent = formatCurrency(medianSalary);
+          els.kpiMedianWage.textContent = medianWage ? `Median ${formatHourlyWage(medianWage)}` : 'Median hourly wage: N/A';
+          return;
+        }
+
+        if (state.viewMode === 'schools') {
+          if (state.activeSchool) {
+            const school = state.schoolsByName.get(state.activeSchool);
+            const list = school ? school.positions : [];
+            const uniqueCareers = school ? school.careers.length : 0;
+            const { avgSalary, avgWage, medianSalary, medianWage } = computeAverages(list);
+
+            els.kpiPositions.textContent = list.length.toLocaleString();
+            els.kpiPositionsSub.textContent = school
+              ? `Attached to ${school.programs.length} ${school.programs.length === 1 ? 'program' : 'programs'}`
+              : 'Attached positions';
+
+            els.kpiSectorLabel.textContent = 'Selected Institution';
+            els.kpiSectorValue.textContent = state.activeSchool;
+            const len = state.activeSchool.length;
+            const sizeClass = len > 28
+              ? 'text-base sm:text-lg'
+              : len > 18
+                ? 'text-lg sm:text-xl'
+                : 'text-xl sm:text-2xl';
+            els.kpiSectorValue.className = `${sizeClass} font-extrabold text-indigo-200 leading-snug break-words`;
+            els.kpiSectorSub.textContent = school
+              ? `${school.location} · ${school.isDegreeGranting ? 'Degree-Granting' : 'Diploma or Less'}`
+              : 'Institution view';
+
+            els.kpiCareers.textContent = uniqueCareers.toLocaleString();
+            els.kpiCareersSub.textContent = 'Career pathways covered';
+
+            els.kpiAvgSalary.textContent = formatCurrency(avgSalary);
+            els.kpiAvgWage.textContent = avgWage ? `Avg. ${formatHourlyWage(avgWage)}` : 'Avg. hourly wage: N/A';
+
+            els.kpiMedianSalary.textContent = formatCurrency(medianSalary);
+            els.kpiMedianWage.textContent = medianWage ? `Median ${formatHourlyWage(medianWage)}` : 'Median hourly wage: N/A';
+          } else {
+            const schools = contextPositions || state.schoolsIndex;
+            const posMap = new Map();
+            const careersSet = new Set();
+            schools.forEach(sc => {
+              sc.positions.forEach(p => {
+                posMap.set(p.position.toLowerCase(), p);
+                careersSet.add(`${p.sector}::${p.career}`);
+              });
+            });
+            const posList = Array.from(posMap.values());
+            const { avgSalary, avgWage, medianSalary, medianWage } = computeAverages(posList);
+
+            els.kpiPositions.textContent = posList.length.toLocaleString();
+            els.kpiPositionsSub.textContent = 'Linked occupations shown';
+
+            els.kpiSectorLabel.textContent = 'Institutions';
+            els.kpiSectorValue.textContent = schools.length.toLocaleString();
+            els.kpiSectorValue.className = 'text-2xl sm:text-3xl font-extrabold text-indigo-200 leading-tight';
+            const degCount = schools.filter(s => s.isDegreeGranting).length;
+            const dipCount = schools.length - degCount;
+            els.kpiSectorSub.textContent = `${degCount} degree-granting · ${dipCount} diploma or less`;
+
+            els.kpiCareers.textContent = careersSet.size.toLocaleString();
+            els.kpiCareersSub.textContent = 'Career pathways covered';
+
+            els.kpiAvgSalary.textContent = formatCurrency(avgSalary);
+            els.kpiAvgWage.textContent = avgWage ? `Avg. ${formatHourlyWage(avgWage)}` : 'Avg. hourly wage: N/A';
+
+            els.kpiMedianSalary.textContent = formatCurrency(medianSalary);
+            els.kpiMedianWage.textContent = medianWage ? `Median ${formatHourlyWage(medianWage)}` : 'Median hourly wage: N/A';
+          }
+          return;
+        }
+
         if (!state.activeSector) {
           const all = state.positions;
           const uniqueSectors = new Set(all.map(p => p.sector));
@@ -1608,7 +2028,7 @@
           els.kpiMedianSalary.textContent = formatCurrency(medianSalary);
           els.kpiMedianWage.textContent = medianWage ? `Median ${formatHourlyWage(medianWage)}` : 'Median hourly wage: N/A';
         } else {
-          const list = sectorPositions || state.positions.filter(p => p.sector === state.activeSector);
+          const list = contextPositions || state.positions.filter(p => p.sector === state.activeSector);
           const uniqueCareers = new Set(list.map(p => p.career));
           const { avgSalary, avgWage, medianSalary, medianWage } = computeAverages(list);
 
@@ -1914,75 +2334,558 @@
         els.positionsEmptyState.classList.add('hidden');
 
         sorted.forEach(item => {
-          const matchedProgs = getMatchedProgramsForPosition(item);
-          const progChip = matchedProgs.length
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70">${matchedProgs.length} ${matchedProgs.length === 1 ? 'Program' : 'Programs'}</span>`
-            : '';
+          els.positionsGrid.appendChild(createPositionCard(item, false));
+        });
+      }
 
+      function createPositionCard(item, showSectorTag = false) {
+        const matchedProgs = getMatchedProgramsForPosition(item);
+        const progChip = matchedProgs.length
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70">${matchedProgs.length} ${matchedProgs.length === 1 ? 'Program' : 'Programs'}</span>`
+          : '';
+        const saved = isInMyPlan(item.position);
+
+        const card = document.createElement('article');
+        card.className = `bg-white rounded-2xl border ${saved ? 'border-amber-300 ring-1 ring-amber-200/70' : 'border-slate-200/90'} shadow-xs hover:shadow-md hover:border-brand-300 transition p-5 flex flex-col justify-between cursor-pointer group`;
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+
+        const sectorLine = showSectorTag
+          ? `<div class="text-[11px] font-semibold text-brand-600 mb-1 truncate">${escapeHtml(item.sector)}</div>`
+          : '';
+
+        card.innerHTML = `
+          <div>
+            ${sectorLine}
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 truncate">
+                ${escapeHtml(item.career)}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 shrink-0">
+                ${escapeHtml(item.educationCategory)}
+              </span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">
+              ${escapeHtml(item.position)}
+            </h3>
+            <div class="mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">Average Salary</span>
+                <span class="font-bold text-emerald-700">${escapeHtml(item.salaryDisplay)}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">Average Wage</span>
+                <span class="font-semibold text-slate-800">${escapeHtml(item.wageDisplay)}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">5-Year Outlook</span>
+                <span class="font-semibold text-slate-800">${escapeHtml(item.outlook)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs font-semibold">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-brand-600 truncate">Details &rarr;</span>
+              ${progChip}
+            </div>
+            <button type="button" data-plan-toggle="1" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition shrink-0 cursor-pointer ${
+              saved
+                ? 'bg-amber-100 hover:bg-rose-100 text-amber-900 hover:text-rose-700 border border-amber-300'
+                : 'bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 border border-slate-200'
+            }" title="${saved ? 'Remove from My Plan' : 'Add to Prospective Careers'}">
+              ${saved ? '✓ In Plan' : '+ My Plan'}
+            </button>
+          </div>
+        `;
+
+        const planBtn = card.querySelector('[data-plan-toggle="1"]');
+        planBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          toggleInMyPlan(item.position);
+        });
+
+        const openModal = () => openDetailModal(item);
+        card.addEventListener('click', openModal);
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openModal();
+          }
+        });
+        return card;
+      }
+
+      // ==========================================================
+      // VIEW 3: EDUCATION-FIRST — SCHOOLS DIRECTORY (LEVEL 1)
+      // ==========================================================
+      function renderSchoolsView() {
+        // Populate location filter dropdown (preserve current selection)
+        const allLocs = sortLocationsList(Array.from(new Set(state.schoolsIndex.map(s => s.location || 'Other Alberta'))));
+        els.schoolLocationFilter.innerHTML =
+          '<option value="ALL">All Locations</option>' +
+          allLocs.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+        els.schoolLocationFilter.value = allLocs.includes(state.schoolLocation) ? state.schoolLocation : 'ALL';
+
+        // Update Institution Type pills
+        const degTotal = state.schoolsIndex.filter(s => s.isDegreeGranting).length;
+        const dipTotal = state.schoolsIndex.length - degTotal;
+        document.querySelectorAll('.school-type-pill').forEach(btn => {
+          const t = btn.dataset.schoolType;
+          const active = state.schoolType === t;
+          if (t === 'ALL') btn.textContent = `All Institutions (${state.schoolsIndex.length})`;
+          if (t === 'degree') btn.textContent = `Degree-Granting (${degTotal})`;
+          if (t === 'diploma') btn.textContent = `Diploma or Less (${dipTotal})`;
+          btn.className = `school-type-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+            active
+              ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+              : 'bg-white text-slate-700 border-slate-200 hover:border-brand-300 hover:bg-brand-50/50'
+          }`;
+        });
+
+        // Update Organization toggle buttons
+        document.querySelectorAll('.school-org-btn').forEach(btn => {
+          const active = state.schoolOrg === btn.dataset.schoolOrg;
+          btn.className = `school-org-btn px-3 py-1 rounded-lg transition cursor-pointer ${
+            active ? 'bg-white text-brand-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+          }`;
+        });
+
+        const q = state.schoolSearch.trim().toLowerCase();
+        const filtered = state.schoolsIndex.filter(sc => {
+          if (state.schoolLocation !== 'ALL' && sc.location !== state.schoolLocation) return false;
+          if (state.schoolType === 'degree' && !sc.isDegreeGranting) return false;
+          if (state.schoolType === 'diploma' && sc.isDegreeGranting) return false;
+          if (q) {
+            if (sc.name.toLowerCase().includes(q) || sc.location.toLowerCase().includes(q)) return true;
+            if (sc.programs.some(p => p.program.toLowerCase().includes(q) || p.specialization.toLowerCase().includes(q))) return true;
+            if (sc.positions.some(p => p.position.toLowerCase().includes(q) || p.career.toLowerCase().includes(q))) return true;
+            return false;
+          }
+          return true;
+        });
+
+        renderKPIs(filtered);
+        els.schoolCountText.textContent = `Showing ${filtered.length} of ${state.schoolsIndex.length} institutions`;
+        els.schoolsDirectoryContainer.innerHTML = '';
+
+        if (!filtered.length) {
+          els.schoolsEmptyState.classList.remove('hidden');
+          return;
+        }
+        els.schoolsEmptyState.classList.add('hidden');
+
+        const makeSchoolCard = sc => {
           const card = document.createElement('article');
-          card.className = 'bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-brand-300 transition p-5 flex flex-col justify-between cursor-pointer group';
+          card.className = 'bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-brand-400 transition p-5 flex flex-col justify-between cursor-pointer group';
           card.tabIndex = 0;
           card.setAttribute('role', 'button');
 
+          const typeBadge = sc.isDegreeGranting
+            ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/70">Degree-Granting</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200/70">Diploma or Less</span>';
+
           card.innerHTML = `
             <div>
-              <div class="flex items-center justify-between gap-2 mb-2.5">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 truncate">
-                  ${escapeHtml(item.career)}
-                </span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 shrink-0">
-                  ${escapeHtml(item.educationCategory)}
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                ${typeBadge}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+                  ${escapeHtml(sc.location)}
                 </span>
               </div>
-              <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">
-                ${escapeHtml(item.position)}
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-brand-600 transition leading-snug">
+                ${escapeHtml(sc.name)}
               </h3>
-              <div class="mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-slate-500">Average Salary</span>
-                  <span class="font-bold text-emerald-700">${escapeHtml(item.salaryDisplay)}</span>
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-slate-500">Average Wage</span>
-                  <span class="font-semibold text-slate-800">${escapeHtml(item.wageDisplay)}</span>
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-slate-500">5-Year Outlook</span>
-                  <span class="font-semibold text-slate-800">${escapeHtml(item.outlook)}</span>
-                </div>
+              <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <span class="px-2 py-0.5 rounded-lg bg-slate-50 border border-slate-200/70 font-semibold text-slate-700">
+                  ${sc.programs.length} ${sc.programs.length === 1 ? 'Program' : 'Programs'}
+                </span>
+                <span class="px-2 py-0.5 rounded-lg bg-slate-50 border border-slate-200/70 font-semibold text-slate-700">
+                  ${sc.positions.length} ${sc.positions.length === 1 ? 'Occupation' : 'Occupations'}
+                </span>
               </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs font-semibold text-brand-600">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="truncate">View Details &amp; Links</span>
-                ${progChip}
-              </div>
-              <span class="group-hover:translate-x-0.5 transition shrink-0">&rarr;</span>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold">
+              <span class="text-slate-500">${sc.careers.length} ${sc.careers.length === 1 ? 'Career' : 'Careers'}</span>
+              <span class="text-brand-600 font-bold group-hover:translate-x-0.5 transition">View Programs &rarr;</span>
             </div>
           `;
 
-          const openModal = () => openDetailModal(item);
-          card.addEventListener('click', openModal);
+          const openSchool = () => {
+            state.activeSchool = sc.name;
+            state.schoolProgramSearch = '';
+            state.schoolCareer = 'ALL';
+            state.schoolDuration = 'ALL';
+            state.schoolProgramSort = 'career';
+            els.schoolProgramSearchInput.value = '';
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          };
+
+          card.addEventListener('click', openSchool);
           card.addEventListener('keydown', e => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              openModal();
+              openSchool();
             }
           });
-          els.positionsGrid.appendChild(card);
+          return card;
+        };
+
+        const renderSection = (title, subtitle, badgeClass, schoolList) => {
+          if (!schoolList.length) return;
+          const wrapper = document.createElement('div');
+          wrapper.className = 'space-y-4';
+
+          const header = document.createElement('div');
+          header.className = 'flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200';
+          header.innerHTML = `
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <span>${escapeHtml(title)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeClass}">${schoolList.length}</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(subtitle)}</p>
+            </div>
+          `;
+          wrapper.appendChild(header);
+
+          if (state.schoolOrg === 'az') {
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+            [...schoolList].sort((a, b) => a.name.localeCompare(b.name)).forEach(sc => grid.appendChild(makeSchoolCard(sc)));
+            wrapper.appendChild(grid);
+          } else {
+            const byLoc = new Map();
+            schoolList.forEach(sc => {
+              const loc = sc.location || 'Other Alberta';
+              if (!byLoc.has(loc)) byLoc.set(loc, []);
+              byLoc.get(loc).push(sc);
+            });
+            const orderedLocs = sortLocationsList(Array.from(byLoc.keys()));
+            orderedLocs.forEach(loc => {
+              const locGroup = document.createElement('div');
+              locGroup.className = 'space-y-2.5';
+              const items = byLoc.get(loc).sort((a, b) => a.name.localeCompare(b.name));
+
+              const locHdr = document.createElement('div');
+              locHdr.className = 'flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-500 pt-1';
+              locHdr.innerHTML = `
+                <span>${escapeHtml(loc)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[10px] font-bold">${items.length}</span>
+              `;
+              locGroup.appendChild(locHdr);
+
+              const grid = document.createElement('div');
+              grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+              items.forEach(sc => grid.appendChild(makeSchoolCard(sc)));
+              locGroup.appendChild(grid);
+              wrapper.appendChild(locGroup);
+            });
+          }
+
+          els.schoolsDirectoryContainer.appendChild(wrapper);
+        };
+
+        const degreeSchools = filtered.filter(s => s.isDegreeGranting);
+        const diplomaSchools = filtered.filter(s => !s.isDegreeGranting);
+
+        if (state.schoolType === 'ALL' || state.schoolType === 'degree') {
+          renderSection(
+            'Degree-Granting Institutions',
+            'Universities, polytechnics, and colleges offering bachelor’s or graduate degrees.',
+            'bg-indigo-100 text-indigo-800',
+            degreeSchools
+          );
+        }
+        if (state.schoolType === 'ALL' || state.schoolType === 'diploma') {
+          renderSection(
+            'Diploma, Certificate & Trades Institutions',
+            'Career colleges, training institutes, and apprenticeship pathways offering diplomas, certificates, or trades credentials.',
+            'bg-teal-100 text-teal-800',
+            diplomaSchools
+          );
+        }
+      }
+
+      // ==========================================================
+      // VIEW 4: SCHOOL DETAIL — PROGRAMS & ATTACHED POSITIONS (LEVEL 2)
+      // ==========================================================
+      function renderSchoolDetailView() {
+        const school = state.schoolsByName.get(state.activeSchool);
+        if (!school) {
+          state.activeSchool = null;
+          renderSchoolsView();
+          return;
+        }
+
+        renderKPIs();
+
+        els.breadcrumbSchoolName.textContent = school.name;
+        els.schoolDetailLocationBadge.textContent = school.location;
+        els.schoolDetailTypeBadge.textContent = school.isDegreeGranting ? 'Degree-Granting' : 'Diploma or Less';
+        els.schoolDetailTypeBadge.className = school.isDegreeGranting
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/70 shrink-0'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200/70 shrink-0';
+
+        // Populate Career & Duration filter dropdowns for this school
+        els.schoolCareerFilter.innerHTML =
+          '<option value="ALL">All Careers (' + school.careers.length + ')</option>' +
+          school.careers.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        els.schoolCareerFilter.value = school.careers.includes(state.schoolCareer) ? state.schoolCareer : 'ALL';
+
+        els.schoolDurationFilter.innerHTML =
+          '<option value="ALL">All Program Durations</option>' +
+          school.durations.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+        els.schoolDurationFilter.value = school.durations.includes(state.schoolDuration) ? state.schoolDuration : 'ALL';
+
+        // Highlight active sort/group button
+        document.querySelectorAll('.school-prog-sort-btn').forEach(btn => {
+          const active = state.schoolProgramSort === btn.dataset.progSort;
+          btn.className = `school-prog-sort-btn px-3 py-1 rounded-lg transition cursor-pointer ${
+            active ? 'bg-white text-brand-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+          }`;
         });
+
+        const q = state.schoolProgramSearch.trim().toLowerCase();
+        const filteredProgs = school.programs.filter(pr => {
+          if (state.schoolCareer !== 'ALL' && !pr.careers.includes(state.schoolCareer)) return false;
+          if (state.schoolDuration !== 'ALL' && pr.duration !== state.schoolDuration) return false;
+          if (q) {
+            const hay = `${pr.program} ${pr.specialization} ${pr.duration} ${pr.careers.join(' ')} ${pr.attachedPositions.map(p => p.position).join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        els.schoolProgramsCountText.textContent = `Showing ${filteredProgs.length} of ${school.programs.length} ${school.programs.length === 1 ? 'program' : 'programs'}`;
+        els.schoolProgramsContainer.innerHTML = '';
+
+        if (!filteredProgs.length) {
+          els.schoolProgramsEmptyState.classList.remove('hidden');
+          return;
+        }
+        els.schoolProgramsEmptyState.classList.add('hidden');
+
+        const makeProgramCard = pr => {
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-3';
+
+          const specHtml = pr.specialization
+            ? `<span class="text-slate-500 font-normal"> &mdash; ${escapeHtml(pr.specialization)}</span>`
+            : '';
+
+          const careerTags = pr.careers
+            .map(c => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">${escapeHtml(c)}</span>`)
+            .join('');
+
+          card.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div class="min-w-0">
+                <a href="${escapeHtml(pr.url)}" target="_blank" rel="noopener noreferrer" class="text-sm sm:text-base font-extrabold text-slate-900 hover:text-brand-600 transition leading-snug inline-flex items-baseline gap-1.5">
+                  <span>${escapeHtml(pr.program)}${specHtml}</span>
+                  <span class="text-brand-600 text-xs font-bold shrink-0">&nearr;</span>
+                </a>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 text-[11px] font-bold">${escapeHtml(pr.duration)}</span>
+                  ${careerTags}
+                </div>
+              </div>
+              <a href="${escapeHtml(pr.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold border border-brand-200/80 transition shrink-0 self-start">
+                Program Page &nearr;
+              </a>
+            </div>
+            <div class="pt-2.5 border-t border-slate-100">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                Attached Occupations (${pr.attachedPositions.length}) &mdash; Click title for details or + to add to My Plan
+              </div>
+              <div class="attached-positions-wrap flex flex-wrap gap-2"></div>
+            </div>
+          `;
+
+          const posWrap = card.querySelector('.attached-positions-wrap');
+          pr.attachedPositions.forEach(pos => {
+            const saved = isInMyPlan(pos.position);
+            const chip = document.createElement('div');
+            chip.className = `inline-flex items-center rounded-xl border text-xs overflow-hidden transition ${
+              saved
+                ? 'bg-amber-50 border-amber-300 text-slate-900'
+                : 'bg-slate-50 border-slate-200/90 text-slate-800 hover:border-brand-300'
+            }`;
+
+            const openBtn = document.createElement('button');
+            openBtn.type = 'button';
+            openBtn.className = 'px-2.5 py-1.5 text-left font-semibold hover:text-brand-700 transition cursor-pointer flex items-center gap-1.5';
+            openBtn.innerHTML = `
+              <span>${escapeHtml(pos.position)}</span>
+              <span class="text-[11px] font-bold text-emerald-700">${escapeHtml(pos.salaryDisplay)}</span>
+            `;
+            openBtn.addEventListener('click', () => openDetailModal(pos));
+
+            const planBtn = document.createElement('button');
+            planBtn.type = 'button';
+            planBtn.className = `px-2 py-1.5 border-l text-[11px] font-extrabold transition cursor-pointer ${
+              saved
+                ? 'border-amber-300 bg-amber-200/70 hover:bg-rose-100 text-amber-950 hover:text-rose-700'
+                : 'border-slate-200 bg-white hover:bg-amber-100 text-slate-600 hover:text-amber-900'
+            }`;
+            planBtn.title = saved ? 'Remove from My Plan' : 'Add to Prospective Careers';
+            planBtn.textContent = saved ? '✓' : '+';
+            planBtn.addEventListener('click', e => {
+              e.stopPropagation();
+              toggleInMyPlan(pos.position);
+            });
+
+            chip.appendChild(openBtn);
+            chip.appendChild(planBtn);
+            posWrap.appendChild(chip);
+          });
+
+          return card;
+        };
+
+        if (state.schoolProgramSort === 'az') {
+          const stack = document.createElement('div');
+          stack.className = 'space-y-3';
+          [...filteredProgs]
+            .sort((a, b) => a.program.localeCompare(b.program) || a.specialization.localeCompare(b.specialization))
+            .forEach(pr => stack.appendChild(makeProgramCard(pr)));
+          els.schoolProgramsContainer.appendChild(stack);
+          return;
+        }
+
+        if (state.schoolProgramSort === 'duration') {
+          const byDur = new Map();
+          filteredProgs.forEach(pr => {
+            const key = pr.duration || '≈ 1-2 Years / Diploma';
+            if (!byDur.has(key)) byDur.set(key, []);
+            byDur.get(key).push(pr);
+          });
+          const orderedDurs = sortDurationsList(Array.from(byDur.keys()));
+          orderedDurs.forEach(dur => {
+            const items = byDur.get(dur).sort((a, b) =>
+              (a.careers[0] || '').localeCompare(b.careers[0] || '') || a.program.localeCompare(b.program)
+            );
+            const grp = document.createElement('div');
+            grp.className = 'space-y-3';
+            grp.innerHTML = `
+              <div class="flex items-center gap-2 pb-1.5 border-b border-slate-200">
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(dur)}</h3>
+                <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">${items.length}</span>
+              </div>
+            `;
+            items.forEach(pr => grp.appendChild(makeProgramCard(pr)));
+            els.schoolProgramsContainer.appendChild(grp);
+          });
+          return;
+        }
+
+        // Default: Group & sort By Career (sorted by Program Duration inside each Career)
+        const byCareer = new Map();
+        filteredProgs.forEach(pr => {
+          const careersToList = state.schoolCareer !== 'ALL' ? [state.schoolCareer] : (pr.careers.length ? pr.careers : ['General']);
+          careersToList.forEach(c => {
+            if (!byCareer.has(c)) byCareer.set(c, []);
+            byCareer.get(c).push(pr);
+          });
+        });
+        const orderedCareers = Array.from(byCareer.keys()).sort((a, b) => a.localeCompare(b));
+        orderedCareers.forEach(career => {
+          const items = byCareer.get(career).sort((a, b) =>
+            getDurationRank(a.duration) - getDurationRank(b.duration) || a.program.localeCompare(b.program)
+          );
+          const grp = document.createElement('div');
+          grp.className = 'space-y-3';
+          grp.innerHTML = `
+            <div class="flex items-center gap-2 pb-1.5 border-b border-slate-200">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(career)}</h3>
+              <span class="px-2 py-0.5 rounded-full bg-brand-100 text-brand-800 text-xs font-bold">${items.length}</span>
+            </div>
+          `;
+          items.forEach(pr => grp.appendChild(makeProgramCard(pr)));
+          els.schoolProgramsContainer.appendChild(grp);
+        });
+      }
+
+      // ==========================================================
+      // VIEW 5: MY PLAN — PROSPECTIVE CAREERS
+      // ==========================================================
+      function renderMyPlanView() {
+        const saved = getProspectivePositions();
+        renderKPIs();
+        els.myPlanViewCountPill.textContent = `${saved.length} ${saved.length === 1 ? 'career' : 'careers'} saved`;
+        els.myPlanGrid.innerHTML = '';
+
+        els.exportMyPlanBtn.disabled = saved.length === 0;
+        els.clearMyPlanBtn.disabled = saved.length === 0;
+        els.exportMyPlanBtn.classList.toggle('opacity-40', saved.length === 0);
+        els.clearMyPlanBtn.classList.toggle('opacity-40', saved.length === 0);
+
+        if (!saved.length) {
+          els.myPlanEmptyState.classList.remove('hidden');
+          return;
+        }
+        els.myPlanEmptyState.classList.add('hidden');
+
+        saved
+          .sort((a, b) => a.sector.localeCompare(b.sector) || a.position.localeCompare(b.position))
+          .forEach(item => {
+            els.myPlanGrid.appendChild(createPositionCard(item, true));
+          });
+      }
+
+      function exportMyPlanCsv() {
+        const saved = getProspectivePositions();
+        if (!saved.length) return;
+        const headers = ['Sector', 'Career Pathway', 'Occupation', 'Minimum Education', 'Average Salary', 'Average Wage', '5-Year Outlook', 'Physical Strength'];
+        const csvEscape = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+        const rows = [
+          headers.map(csvEscape).join(','),
+          ...saved.map(p => [
+            p.sector, p.career, p.position, p.educationRaw || p.educationCategory,
+            p.salaryDisplay, p.wageDisplay, p.outlook, p.strength
+          ].map(csvEscape).join(','))
+        ];
+        const blob = new Blob(['﻿' + rows.join('
+')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'My_Alberta_Career_Plan.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
       }
 
       function renderApp() {
         if (!state.positions.length) return;
-        if (state.activeSector) {
-          els.homeView.classList.add('hidden');
-          els.sectorDetailView.classList.remove('hidden');
-          renderSectorDetailView();
+        updateNavAndPlanIndicators();
+
+        els.homeView.classList.add('hidden');
+        els.sectorDetailView.classList.add('hidden');
+        els.schoolsView.classList.add('hidden');
+        els.schoolDetailView.classList.add('hidden');
+        els.myPlanView.classList.add('hidden');
+
+        if (state.viewMode === 'myplan') {
+          els.myPlanView.classList.remove('hidden');
+          renderMyPlanView();
+        } else if (state.viewMode === 'schools') {
+          if (state.activeSchool) {
+            els.schoolDetailView.classList.remove('hidden');
+            renderSchoolDetailView();
+          } else {
+            els.schoolsView.classList.remove('hidden');
+            renderSchoolsView();
+          }
         } else {
-          els.sectorDetailView.classList.add('hidden');
-          els.homeView.classList.remove('hidden');
-          renderHomeView();
+          if (state.activeSector) {
+            els.sectorDetailView.classList.remove('hidden');
+            renderSectorDetailView();
+          } else {
+            els.homeView.classList.remove('hidden');
+            renderHomeView();
+          }
         }
       }
 
@@ -2302,6 +3205,8 @@
       }
 
       function openDetailModal(item) {
+        state.activeModalItem = item;
+        updateModalPlanButton(item);
         els.modalBreadcrumb.textContent = `${item.sector}  /  ${item.career}`;
         els.modalTitle.textContent = item.position;
         els.modalSector.textContent = item.sector;
@@ -2362,6 +3267,7 @@
       }
 
       function closeDetailModal() {
+        state.activeModalItem = null;
         els.detailModal.classList.add('hidden');
         document.body.classList.remove('overflow-hidden');
       }
@@ -2400,6 +3306,7 @@
       // NAVIGATION & EVENT BINDINGS
       // ==========================================================
       function goHome() {
+        state.viewMode = 'sectors';
         state.activeSector = null;
         state.selectedCareer = 'ALL';
         state.selectedEducation = 'ALL';
@@ -2407,6 +3314,19 @@
         state.activeSorts = [];
         els.sectorSearchInput.value = '';
         els.educationFilterSelect.value = 'ALL';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function goSchools() {
+        state.viewMode = 'schools';
+        state.activeSchool = null;
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function goMyPlan() {
+        state.viewMode = 'myplan';
         renderApp();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -2448,6 +3368,7 @@
         }
 
         if (loadedJson && !loadedCsv && state.positions.length) {
+          buildSchoolsIndex();
           renderApp();
           showAlert('Loaded program links from JSON. Click any position tile to view its Education dropdown.', 'emerald');
         } else if (loadedCsv || loadedJson) {
@@ -2531,6 +3452,93 @@
           renderSectorDetailView();
         });
 
+        // Top nav: Schools & My Plan
+        els.schoolsNavBtn.addEventListener('click', goSchools);
+        els.myPlanNavBtn.addEventListener('click', goMyPlan);
+        els.openMyPlanFromTileBtn.addEventListener('click', goMyPlan);
+        els.myPlanBackSectorsBtn.addEventListener('click', goHome);
+        els.myPlanBackSchoolsBtn.addEventListener('click', goSchools);
+        els.emptyPlanGoSectorsBtn.addEventListener('click', goHome);
+        els.emptyPlanGoSchoolsBtn.addEventListener('click', goSchools);
+        els.exportMyPlanBtn.addEventListener('click', exportMyPlanCsv);
+        els.clearMyPlanBtn.addEventListener('click', () => {
+          state.prospectiveCareers.clear();
+          saveMyPlanToStorage();
+          renderApp();
+        });
+
+        // Schools Directory (Level 1) events
+        els.schoolSearchInput.addEventListener('input', e => {
+          state.schoolSearch = e.target.value;
+          renderSchoolsView();
+        });
+        els.schoolLocationFilter.addEventListener('change', e => {
+          state.schoolLocation = e.target.value;
+          renderSchoolsView();
+        });
+        document.querySelectorAll('.school-type-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.schoolType = btn.dataset.schoolType;
+            renderSchoolsView();
+          });
+        });
+        document.querySelectorAll('.school-org-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.schoolOrg = btn.dataset.schoolOrg;
+            renderSchoolsView();
+          });
+        });
+        const resetSchoolFilters = () => {
+          state.schoolSearch = '';
+          state.schoolLocation = 'ALL';
+          state.schoolType = 'ALL';
+          els.schoolSearchInput.value = '';
+          els.schoolLocationFilter.value = 'ALL';
+          renderSchoolsView();
+        };
+        els.resetSchoolFiltersBtn.addEventListener('click', resetSchoolFilters);
+        els.emptySchoolsResetBtn.addEventListener('click', resetSchoolFilters);
+
+        // School Detail (Level 2) events
+        els.breadcrumbSchoolsBtn.addEventListener('click', goSchools);
+        els.backSchoolsBtn.addEventListener('click', goSchools);
+        els.schoolProgramSearchInput.addEventListener('input', e => {
+          state.schoolProgramSearch = e.target.value;
+          renderSchoolDetailView();
+        });
+        els.schoolCareerFilter.addEventListener('change', e => {
+          state.schoolCareer = e.target.value;
+          renderSchoolDetailView();
+        });
+        els.schoolDurationFilter.addEventListener('change', e => {
+          state.schoolDuration = e.target.value;
+          renderSchoolDetailView();
+        });
+        document.querySelectorAll('.school-prog-sort-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.schoolProgramSort = btn.dataset.progSort;
+            renderSchoolDetailView();
+          });
+        });
+        const resetSchoolProgramFilters = () => {
+          state.schoolProgramSearch = '';
+          state.schoolCareer = 'ALL';
+          state.schoolDuration = 'ALL';
+          els.schoolProgramSearchInput.value = '';
+          els.schoolCareerFilter.value = 'ALL';
+          els.schoolDurationFilter.value = 'ALL';
+          renderSchoolDetailView();
+        };
+        els.resetSchoolProgramFiltersBtn.addEventListener('click', resetSchoolProgramFilters);
+        els.emptySchoolProgramsResetBtn.addEventListener('click', resetSchoolProgramFilters);
+
+        // Modal My Plan toggle
+        els.modalPlanToggleBtn.addEventListener('click', () => {
+          if (state.activeModalItem) {
+            toggleInMyPlan(state.activeModalItem.position);
+          }
+        });
+
         els.closeDetailModalBtn.addEventListener('click', closeDetailModal);
         els.detailModal.addEventListener('click', e => {
           if (e.target === els.detailModal) closeDetailModal();
@@ -2545,6 +3553,7 @@
       }
 
       // Initialize
+      loadMyPlanFromStorage();
       bindEvents();
       loadData(false);
     })();
