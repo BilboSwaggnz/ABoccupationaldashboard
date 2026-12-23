@@ -1,1 +1,3 @@
-Future direction: changing to search by educational level and reorganizing so it can be drilled down in more digestible chunks.
+Edits/Additions
+Add province wide certs and attach to each position separate to education
+Edit the mismatches between positions and education (ex. AB bible college and financial counselling)
