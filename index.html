@@ -77,7 +77,7 @@
           <span class="hidden sm:inline">Reload Data</span>
         </button>
 
-        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700/90 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Upload data.csv and/or programs_resolved.json">
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700/90 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Upload occupation_programs.json (unified dataset)">
           <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0l-4 4m4-4l4 4" />
           </svg>
@@ -164,7 +164,7 @@
     <!-- LOADING STATE -->
     <section id="loadingState" class="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
       <div class="w-10 h-10 rounded-full border-4 border-brand-200 border-t-brand-600 animate-spin mx-auto mb-4"></div>
-      <h2 class="text-base font-bold text-slate-900">Loading Alberta Occupations CSV...</h2>
+      <h2 class="text-base font-bold text-slate-900">Loading Alberta Occupations Data...</h2>
       <p class="text-xs sm:text-sm text-slate-500 mt-1">Fetching live data from your repository.</p>
     </section>
 
@@ -176,9 +176,9 @@
         </svg>
       </div>
       <div class="max-w-md mx-auto">
-        <h2 class="text-lg font-extrabold text-slate-900">No CSV Data Loaded</h2>
+        <h2 class="text-lg font-extrabold text-slate-900">No Dataset Loaded</h2>
         <p class="text-sm text-slate-500 mt-1">
-          Could not automatically load <code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-slate-700">data.csv</code> or the published spreadsheet. Upload your CSV (and optionally <code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-slate-700">programs_resolved.json</code>) directly to explore all sectors and occupations.
+          Could not automatically load <code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-slate-700">occupation_programs.json</code>. Upload your unified JSON file directly to explore all sectors, occupations, and program links.
         </p>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -186,7 +186,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0l-4 4m4-4l4 4" />
           </svg>
-          Upload CSV / JSON Files
+          Upload JSON File
           <input id="emptyUploadInput" type="file" accept=".csv,.txt,.json,text/csv,application/json" multiple class="hidden" />
         </label>
         <button id="emptyRetryBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
@@ -357,7 +357,7 @@
   <footer class="bg-white border-t border-slate-200 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <span>Alberta Job Market &amp; Career Explorer</span>
-      <span>Powered by live CSV occupational data, Alberta institution directories &amp; provincial job boards</span>
+      <span>Powered by unified Alberta occupational &amp; institution JSON data and provincial job boards</span>
     </div>
   </footer>
 
@@ -912,7 +912,9 @@
               specialization: String(r.specialization || '').trim(),
               institution: String(r.institution || '').trim(),
               url: String(r.url || '').trim(),
-              level: String(r.level || '').trim()
+              level: String(r.level || '').trim(),
+              location: String(r.location || '').trim() || 'Other Alberta',
+              duration: String(r.duration || '').trim() || '≈ 1-2 Years / Diploma'
             }));
           if (cleanList.length) {
             normalizedMap.set(occTitle.trim().toLowerCase(), cleanList);
@@ -1368,10 +1370,60 @@
         return await res.text();
       }
 
-      function applyDataset(csvText, sourceLabel, badgeTone = 'emerald') {
-        const parsed = parsePositionsFromCsv(csvText);
+      function parsePositionsFromJson(occArray) {
+        if (!Array.isArray(occArray)) return [];
+        const positions = [];
+        for (let i = 0; i < occArray.length; i++) {
+          const r = occArray[i];
+          if (!r || typeof r !== 'object') continue;
+          const sector = String(r.sector || r.Category || '').trim() || 'Uncategorized';
+          const career = String(r.career || r.Subcategory || '').trim() || 'General';
+          const position = String(r.position || r['Occupation Profile Title'] || '').trim() || career;
+
+          const rawEdu = String(r.education || r['Minimum Education'] || '').trim();
+          const edu = normalizeEducation(rawEdu);
+
+          const salaryNum = typeof r.salary === 'number' && Number.isFinite(r.salary) && r.salary > 0
+            ? r.salary
+            : parseCurrencyValue(r.salary);
+          const wageNum = typeof r.wage === 'number' && Number.isFinite(r.wage) && r.wage > 0
+            ? r.wage
+            : parseCurrencyValue(r.wage);
+
+          const outlook = String(r.outlook || '').trim();
+          const strength = String(r.strength || '').trim();
+          const extraFields = Array.isArray(r.extraFields)
+            ? r.extraFields.filter(ef => ef && ef.label && ef.value)
+            : [];
+
+          positions.push({
+            index: i + 1,
+            sector,
+            career,
+            position,
+            educationCategory: edu.category,
+            educationRank: edu.rank,
+            educationRaw: edu.raw,
+            salaryNum,
+            salaryDisplay: salaryNum ? formatCurrency(salaryNum) : 'N/A',
+            wageNum,
+            wageDisplay: wageNum ? formatHourlyWage(wageNum) : 'N/A',
+            outlook: outlook || 'N/A',
+            outlookRank: parseOutlookRank(outlook),
+            strength: strength || 'N/A',
+            emerging: 'N/A',
+            csvProgramsRaw: '',
+            csvProgramsList: [],
+            csvInstitutionsList: [],
+            extraFields
+          });
+        }
+        return positions;
+      }
+
+      function applyPositionsArray(parsed, sourceLabel, badgeTone = 'emerald') {
         if (!parsed.length) {
-          showAlert('The CSV file was read, but no valid occupation rows were found.', 'rose');
+          showAlert('The file was read, but no valid occupation rows were found.', 'rose');
           return false;
         }
 
@@ -1400,6 +1452,20 @@
         return true;
       }
 
+      function applyDataset(csvText, sourceLabel, badgeTone = 'emerald') {
+        const parsed = parsePositionsFromCsv(csvText);
+        return applyPositionsArray(parsed, sourceLabel, badgeTone);
+      }
+
+      function applyUnifiedJsonDataset(data, sourceLabel = 'Unified JSON Dataset', badgeTone = 'emerald') {
+        if (!data || typeof data !== 'object' || !Array.isArray(data.occupations)) return false;
+        if (data.programs && typeof data.programs === 'object') {
+          setOccupationProgramsDataset(data.programs);
+        }
+        const parsed = parsePositionsFromJson(data.occupations);
+        return applyPositionsArray(parsed, sourceLabel, badgeTone);
+      }
+
       async function loadData(isManualReload = false) {
         hideAlert();
         if (!state.positions.length) {
@@ -1409,13 +1475,42 @@
           els.sectorDetailView.classList.add('hidden');
         }
 
-        // Load programs_resolved.json in parallel
-        const programsPromise = loadProgramsJson(isManualReload);
+        // 1. Primary: Try unified ./occupation_programs.json (single source of truth: occupations + programs)
+        const curatedUrl = isManualReload
+          ? `${LOCAL_OCCUPATION_PROGRAMS_JSON_PATH}?t=${Date.now()}`
+          : LOCAL_OCCUPATION_PROGRAMS_JSON_PATH;
+
+        let loaded = false;
+        let legacyProgramsLoaded = false;
+
+        try {
+          const res = await fetch(curatedUrl, { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && typeof data === 'object' && Array.isArray(data.occupations)) {
+              if (applyUnifiedJsonDataset(data, 'Unified JSON Dataset', 'emerald')) {
+                loaded = true;
+                if (isManualReload) showAlert('Reloaded latest unified JSON data from repository.', 'emerald');
+              }
+            } else if (data && typeof data === 'object' && !Array.isArray(data)) {
+              // Legacy occupation_programs.json (programs map only) -> load programs and fall back to CSV
+              legacyProgramsLoaded = setOccupationProgramsDataset(data);
+            }
+          }
+        } catch (_) {
+          // Proceed to CSV fallback
+        }
+
+        if (loaded) return;
+
+        // 2. Fallback: Legacy ./data.csv (or Google Sheet) + programs JSON
+        const programsPromise = legacyProgramsLoaded
+          ? Promise.resolve(true)
+          : loadProgramsJson(isManualReload);
 
         const localUrl = isManualReload ? `${LOCAL_CSV_PATH}?t=${Date.now()}` : LOCAL_CSV_PATH;
         let csvLoaded = false;
 
-        // 1. Try local ./data.csv first
         try {
           const text = await fetchCsvText(localUrl);
           await programsPromise;
@@ -1427,7 +1522,6 @@
           // Proceed to Google Sheet fallback
         }
 
-        // 2. Fallback to published Google Sheet CSV URL
         if (!csvLoaded) {
           try {
             const sheetUrl = isManualReload ? `${FALLBACK_SHEET_CSV_URL}&t=${Date.now()}` : FALLBACK_SHEET_CSV_URL;
@@ -1441,15 +1535,14 @@
           }
         }
 
-        // 3. Both failed: show clean empty state
         if (!csvLoaded) {
           await programsPromise;
           els.loadingState.classList.add('hidden');
           els.homeView.classList.add('hidden');
           els.sectorDetailView.classList.add('hidden');
           els.noDataState.classList.remove('hidden');
-          els.sourceBadge.textContent = 'No CSV loaded';
-          els.navDataStatus.textContent = 'Upload CSV to begin';
+          els.sourceBadge.textContent = 'No dataset loaded';
+          els.navDataStatus.textContent = 'Upload JSON to begin';
           renderKPIs([], null);
         }
       }
@@ -1968,62 +2061,229 @@
         const panel = document.createElement('div');
         panel.className = 'hidden border-t border-slate-200/80 p-3 space-y-2.5 bg-white';
 
-        const listContainer = document.createElement('div');
-        listContainer.className = 'max-h-64 overflow-y-auto divide-y divide-slate-100 pr-1';
+        const DURATION_ORDER = [
+          '≈ < 1 Year / Certificate',
+          '≈ 1-2 Years / Diploma',
+          '≈ 2-4 Years / Apprenticeship',
+          "≈ 4 Years / Bachelor's",
+          '≈ 6-8 Years / Graduate'
+        ];
+        const SPECIAL_LOCATIONS = [
+          'Online / Distance',
+          'Province-Wide (Trades)',
+          'Other Alberta',
+          'Out of Province'
+        ];
 
-        const renderProgramItems = (filterText = '') => {
+        const sortLocations = arr => [...arr].sort((a, b) => {
+          const ia = SPECIAL_LOCATIONS.indexOf(a);
+          const ib = SPECIAL_LOCATIONS.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return 1;
+          if (ib !== -1) return -1;
+          return a.localeCompare(b);
+        });
+
+        const sortDurations = arr => [...arr].sort((a, b) => {
+          const ia = DURATION_ORDER.indexOf(a);
+          const ib = DURATION_ORDER.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a.localeCompare(b);
+        });
+
+        const uniqueLocs = sortLocations(Array.from(new Set(matchedProgs.map(p => p.location || 'Other Alberta'))));
+        const uniqueDurs = sortDurations(Array.from(new Set(matchedProgs.map(p => p.duration || '≈ 1-2 Years / Diploma'))));
+
+        let filterText = '';
+        let selectedLoc = 'ALL';
+        let selectedDur = 'ALL';
+        let groupMode = uniqueLocs.length > 1 ? 'location' : (uniqueDurs.length > 1 ? 'duration' : 'none');
+
+        const listContainer = document.createElement('div');
+        listContainer.className = 'max-h-72 overflow-y-auto space-y-2 pr-1';
+
+        const makeProgramRow = p => {
+          const a = document.createElement('a');
+          a.href = p.url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'flex items-start justify-between gap-3 py-2 px-2 rounded-lg hover:bg-brand-50/60 transition group';
+
+          const specHtml = p.specialization
+            ? `<span class="text-slate-500 font-normal"> — ${escapeHtml(p.specialization)}</span>`
+            : '';
+
+          const locBadge = p.location
+            ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">${escapeHtml(p.location)}</span>`
+            : '';
+          const durBadge = p.duration
+            ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtml(p.duration)}</span>`
+            : '';
+
+          a.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-brand-700 leading-snug">
+                ${escapeHtml(p.program)}${specHtml}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                <span class="text-[11px] text-slate-500 truncate">${escapeHtml(p.institution)}</span>
+                ${locBadge}
+                ${durBadge}
+              </div>
+            </div>
+            <span class="text-brand-600 font-bold text-xs shrink-0 mt-0.5">&nearr;</span>
+          `;
+          return a;
+        };
+
+        const renderProgramItems = () => {
           const fq = filterText.trim().toLowerCase();
-          const visible = fq
-            ? matchedProgs.filter(p =>
-                p.program.toLowerCase().includes(fq) ||
-                p.specialization.toLowerCase().includes(fq) ||
-                p.institution.toLowerCase().includes(fq)
-              )
-            : matchedProgs;
+          const visible = matchedProgs.filter(p => {
+            const loc = p.location || 'Other Alberta';
+            const dur = p.duration || '≈ 1-2 Years / Diploma';
+            if (selectedLoc !== 'ALL' && loc !== selectedLoc) return false;
+            if (selectedDur !== 'ALL' && dur !== selectedDur) return false;
+            if (fq) {
+              const hay = `${p.program} ${p.specialization} ${p.institution} ${loc} ${dur}`.toLowerCase();
+              if (!hay.includes(fq)) return false;
+            }
+            return true;
+          });
 
           listContainer.innerHTML = '';
           if (!visible.length) {
-            listContainer.innerHTML = '<div class="py-4 text-center text-xs text-slate-400">No programs match that filter.</div>';
+            listContainer.innerHTML = '<div class="py-4 text-center text-xs text-slate-400">No programs match the active filters.</div>';
             return;
           }
 
+          if (groupMode === 'none') {
+            const flatWrap = document.createElement('div');
+            flatWrap.className = 'divide-y divide-slate-100';
+            const sortedFlat = [...visible].sort((a, b) =>
+              a.institution.localeCompare(b.institution) || a.program.localeCompare(b.program)
+            );
+            sortedFlat.forEach(p => flatWrap.appendChild(makeProgramRow(p)));
+            listContainer.appendChild(flatWrap);
+            return;
+          }
+
+          const groups = new Map();
           visible.forEach(p => {
-            const a = document.createElement('a');
-            a.href = p.url;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            a.className = 'flex items-start justify-between gap-3 py-2.5 px-2 rounded-lg hover:bg-brand-50/60 transition group';
+            const key = groupMode === 'location'
+              ? (p.location || 'Other Alberta')
+              : (p.duration || '≈ 1-2 Years / Diploma');
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(p);
+          });
 
-            const specHtml = p.specialization
-              ? `<span class="text-slate-500 font-normal"> — ${escapeHtml(p.specialization)}</span>`
-              : '';
+          const orderedKeys = groupMode === 'location'
+            ? sortLocations(Array.from(groups.keys()))
+            : sortDurations(Array.from(groups.keys()));
 
-            a.innerHTML = `
-              <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-brand-700 leading-snug">
-                  ${escapeHtml(p.program)}${specHtml}
-                </div>
-                <div class="text-[11px] text-slate-500 mt-0.5 truncate">
-                  ${escapeHtml(p.institution)}
-                </div>
-              </div>
-              <span class="text-brand-600 font-bold text-xs shrink-0 mt-0.5">&nearr;</span>
+          orderedKeys.forEach(gKey => {
+            const items = groups.get(gKey);
+            const section = document.createElement('div');
+            section.className = 'rounded-lg border border-slate-100 overflow-hidden';
+
+            const hdr = document.createElement('div');
+            hdr.className = 'px-2.5 py-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2 text-[11px] font-bold text-slate-700';
+            hdr.innerHTML = `
+              <span class="truncate">${escapeHtml(gKey)}</span>
+              <span class="px-1.5 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-semibold text-slate-500 shrink-0">${items.length}</span>
             `;
-            listContainer.appendChild(a);
+            section.appendChild(hdr);
+
+            const body = document.createElement('div');
+            body.className = 'divide-y divide-slate-100 bg-white';
+            items.forEach(p => body.appendChild(makeProgramRow(p)));
+            section.appendChild(body);
+            listContainer.appendChild(section);
           });
         };
+
+        // Compact Controls Bar (Location filter, Duration filter, Group-by toggle)
+        if (matchedProgs.length > 1) {
+          const controlsBar = document.createElement('div');
+          controlsBar.className = 'flex flex-wrap items-center gap-2';
+
+          if (uniqueLocs.length > 1) {
+            const locSelect = document.createElement('select');
+            locSelect.ariaLabel = 'Filter programs by location';
+            locSelect.className = 'flex-1 min-w-[130px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 cursor-pointer';
+            locSelect.innerHTML = '<option value="ALL">All Locations</option>' +
+              uniqueLocs.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+            locSelect.addEventListener('change', e => {
+              selectedLoc = e.target.value;
+              renderProgramItems();
+            });
+            controlsBar.appendChild(locSelect);
+          }
+
+          if (uniqueDurs.length > 1) {
+            const durSelect = document.createElement('select');
+            durSelect.ariaLabel = 'Filter programs by duration';
+            durSelect.className = 'flex-1 min-w-[150px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 cursor-pointer';
+            durSelect.innerHTML = '<option value="ALL">All Durations</option>' +
+              uniqueDurs.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+            durSelect.addEventListener('change', e => {
+              selectedDur = e.target.value;
+              renderProgramItems();
+            });
+            controlsBar.appendChild(durSelect);
+          }
+
+          // Group-by segmented toggle
+          const groupToggle = document.createElement('div');
+          groupToggle.className = 'inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold shrink-0';
+          const modes = [
+            { id: 'location', label: 'By City' },
+            { id: 'duration', label: 'By Duration' },
+            { id: 'none', label: 'A–Z' }
+          ];
+          const modeBtns = [];
+          const refreshModeBtns = () => {
+            modeBtns.forEach(({ btn, id }) => {
+              btn.className = `px-2 py-1 rounded-md transition cursor-pointer ${
+                groupMode === id
+                  ? 'bg-white text-brand-700 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`;
+            });
+          };
+          modes.forEach(m => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = m.label;
+            b.addEventListener('click', () => {
+              groupMode = m.id;
+              refreshModeBtns();
+              renderProgramItems();
+            });
+            modeBtns.push({ btn: b, id: m.id });
+            groupToggle.appendChild(b);
+          });
+          refreshModeBtns();
+          controlsBar.appendChild(groupToggle);
+
+          panel.appendChild(controlsBar);
+        }
 
         // Add search box inside dropdown if more than 5 programs
         if (matchedProgs.length > 5) {
           const searchInput = document.createElement('input');
           searchInput.type = 'text';
-          searchInput.placeholder = 'Filter by institution or program name...';
+          searchInput.placeholder = 'Filter by institution, city, or program name...';
           searchInput.className = 'w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500';
-          searchInput.addEventListener('input', e => renderProgramItems(e.target.value));
+          searchInput.addEventListener('input', e => {
+            filterText = e.target.value;
+            renderProgramItems();
+          });
           panel.appendChild(searchInput);
         }
 
-        renderProgramItems('');
+        renderProgramItems();
         panel.appendChild(listContainer);
 
         toggleBtn.addEventListener('click', () => {
@@ -2163,7 +2423,12 @@
             const text = await file.text();
             if (file.name.toLowerCase().endsWith('.json')) {
               const parsed = JSON.parse(text);
-              if (Array.isArray(parsed)) {
+              if (parsed && typeof parsed === 'object' && Array.isArray(parsed.occupations)) {
+                if (applyUnifiedJsonDataset(parsed, `Uploaded: ${file.name}`, 'emerald')) {
+                  loadedCsv = true;
+                  loadedJson = true;
+                }
+              } else if (Array.isArray(parsed)) {
                 if (setProgramsDataset(parsed, `${parsed.length.toLocaleString()} program links (${file.name})`)) {
                   loadedJson = true;
                 }
