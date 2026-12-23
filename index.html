@@ -443,6 +443,7 @@
       // CONFIGURATION & EXTENSIBLE SOURCES LIST
       // ==========================================================
       const LOCAL_CSV_PATH = './data.csv';
+      const LOCAL_OCCUPATION_PROGRAMS_JSON_PATH = './occupation_programs.json';
       const LOCAL_PROGRAMS_JSON_PATH = './programs_resolved.json';
       const FALLBACK_SHEET_CSV_URL =
         'https://docs.google.com/spreadsheets/d/e/2PACX-1vSrAV40Yoh8S1bq734J7wtbisVEKreuEDYHalDrYtSKMoMpL271spsCsRJeTS55Y3GJo-g4hpGoT72S/pub?output=csv';
@@ -712,7 +713,10 @@
         [/Insurance/i, /Insurance/i, null],
         [/Human Resources/i, /Human Resource/i, null],
         [/Supply Chain|Logistics|Purchasing|Procurement/i, /Supply Chain|Logistics|Supply Management/i, null],
-        [/Marketing|Market Research|Advertising|Public Relations/i, /Marketing|Public Relations|Communications/i, null],
+        [/Market Research/i, /Market Research|Marketing Analytics|Marketing Management|Business Administration.*Marketing|Bachelor of Commerce.*Marketing|Bachelor of Business Administration.*Marketing|Data Analytics|Business Intelligence/i, /Crisis|Journalism|Public Relations|Social Media|Coordinator/i],
+        [/Public Relations/i, /Public Relations|Corporate Communications|Strategic Communications|Professional Communication/i, /Journalism|Broadcast/i],
+        [/Advertising Copywriter/i, /Advertising|Integrated Marketing Communications|Creative Writing|Professional Communication|Marketing Communications/i, /Crisis/i],
+        [/Marketing|Advertising/i, /Marketing|Advertising/i, /Crisis|Journalism|Public Relations/i],
         [/Project Management|Project Manager/i, /Project Management/i, null],
         [/Operations Manager/i, /Operations Management/i, null],
         [/Business Analyst|Management Consultant/i, /Business Analysis|Business Analyst|Business Administration/i, null],
@@ -761,8 +765,9 @@
       // ==========================================================
       const state = {
         positions: [],           // All parsed positions from CSV
-        programs: [],            // Loaded entries from programs_resolved.json
-        programsLoaded: false,   // Whether programs_resolved.json succeeded
+        occupationProgramsMap: null, // Curated lookup from occupation_programs.json
+        programs: [],            // Fallback entries from programs_resolved.json
+        programsLoaded: false,   // Whether program links JSON succeeded
         programMatchCache: new Map(), // position title -> matched program records
         sourceName: '',
         activeSector: null,      // null = Home (All Sectors); string = Sector Drill-Down
@@ -893,6 +898,40 @@
       // ==========================================================
       // PROGRAMS JSON LOADER & MATCHING ENGINE
       // ==========================================================
+      function setOccupationProgramsDataset(mapObj, label) {
+        if (!mapObj || typeof mapObj !== 'object' || Array.isArray(mapObj)) return false;
+        const normalizedMap = new Map();
+        let totalLinks = 0;
+        Object.keys(mapObj).forEach(occTitle => {
+          const list = mapObj[occTitle];
+          if (!Array.isArray(list) || !list.length) return;
+          const cleanList = list
+            .filter(r => r && r.url && String(r.url).startsWith('http'))
+            .map(r => ({
+              program: String(r.program || '').trim(),
+              specialization: String(r.specialization || '').trim(),
+              institution: String(r.institution || '').trim(),
+              url: String(r.url || '').trim(),
+              level: String(r.level || '').trim()
+            }));
+          if (cleanList.length) {
+            normalizedMap.set(occTitle.trim().toLowerCase(), cleanList);
+            totalLinks += cleanList.length;
+          }
+        });
+        if (!normalizedMap.size) return false;
+
+        state.occupationProgramsMap = normalizedMap;
+        state.programsLoaded = true;
+        state.programMatchCache.clear();
+
+        els.programsBadge.className =
+          'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-medium';
+        els.programsBadge.textContent =
+          label || `${normalizedMap.size.toLocaleString()} roles · ${totalLinks.toLocaleString()} curated links`;
+        return true;
+      }
+
       function setProgramsDataset(records, label) {
         if (!Array.isArray(records) || !records.length) return false;
         state.programs = records
@@ -927,6 +966,21 @@
       }
 
       async function loadProgramsJson(isManualReload = false) {
+        // 1. Prefer curated credential-filtered occupation_programs.json
+        const curatedUrl = isManualReload
+          ? `${LOCAL_OCCUPATION_PROGRAMS_JSON_PATH}?t=${Date.now()}`
+          : LOCAL_OCCUPATION_PROGRAMS_JSON_PATH;
+        try {
+          const res = await fetch(curatedUrl, { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (setOccupationProgramsDataset(data)) return true;
+          }
+        } catch (_) {
+          // Fall back to programs_resolved.json
+        }
+
+        // 2. Fallback to programs_resolved.json
         const url = isManualReload
           ? `${LOCAL_PROGRAMS_JSON_PATH}?t=${Date.now()}`
           : LOCAL_PROGRAMS_JSON_PATH;
@@ -936,12 +990,12 @@
           const data = await res.json();
           if (setProgramsDataset(data)) return true;
         } catch (_) {
-          // programs_resolved.json not present yet
+          // Neither JSON present yet
         }
         if (!state.programsLoaded) {
           els.programsBadge.className =
             'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-400 text-xs font-medium';
-          els.programsBadge.textContent = 'Upload programs_resolved.json for links';
+          els.programsBadge.textContent = 'Upload occupation_programs.json for links';
         }
         return false;
       }
@@ -967,9 +1021,17 @@
       }
 
       function getMatchedProgramsForPosition(item) {
-        if (!state.programsLoaded || !state.programs.length) return [];
+        if (!state.programsLoaded) return [];
         // Skip post-secondary program links for High school / Less than high school
         if (item.educationRank === 1 || item.educationRank === 2) return [];
+
+        // Direct O(1) lookup when credential-filtered occupation_programs.json is loaded
+        if (state.occupationProgramsMap) {
+          const key = String(item.position || '').trim().toLowerCase();
+          return state.occupationProgramsMap.get(key) || [];
+        }
+
+        if (!state.programs.length) return [];
 
         const cacheKey = `${item.position}::${item.csvProgramsRaw || ''}`;
         if (state.programMatchCache.has(cacheKey)) {
@@ -1861,7 +1923,7 @@
         if (!state.programsLoaded) {
           const note = document.createElement('div');
           note.className = 'text-xs text-slate-500 bg-white border border-slate-200/80 rounded-xl px-3.5 py-2.5';
-          note.innerHTML = 'Program links are available once <code class="font-mono text-[11px] bg-slate-100 px-1 py-0.5 rounded">programs_resolved.json</code> is uploaded alongside <code class="font-mono text-[11px] bg-slate-100 px-1 py-0.5 rounded">index.html</code> (or via Upload Data).';
+          note.innerHTML = 'Program links are available once <code class="font-mono text-[11px] bg-slate-100 px-1 py-0.5 rounded">occupation_programs.json</code> is uploaded alongside <code class="font-mono text-[11px] bg-slate-100 px-1 py-0.5 rounded">index.html</code> (or via Upload Data).';
           box.appendChild(note);
           return box;
         }
@@ -2101,8 +2163,14 @@
             const text = await file.text();
             if (file.name.toLowerCase().endsWith('.json')) {
               const parsed = JSON.parse(text);
-              if (setProgramsDataset(parsed, `${parsed.length.toLocaleString()} program links (${file.name})`)) {
-                loadedJson = true;
+              if (Array.isArray(parsed)) {
+                if (setProgramsDataset(parsed, `${parsed.length.toLocaleString()} program links (${file.name})`)) {
+                  loadedJson = true;
+                }
+              } else if (parsed && typeof parsed === 'object') {
+                if (setOccupationProgramsDataset(parsed, `Curated links (${file.name})`)) {
+                  loadedJson = true;
+                }
               }
             } else {
               if (applyDataset(text, `Uploaded: ${file.name}`, 'emerald')) {
