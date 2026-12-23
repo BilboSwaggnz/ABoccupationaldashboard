@@ -54,20 +54,36 @@
         </div>
       </button>
 
-      <!-- 4 Top Action Buttons -->
+      <!-- Top Action Buttons -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="homeBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700/90 text-xs sm:text-sm font-semibold transition cursor-pointer">
           <svg class="w-4 h-4 text-brand-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5" />
           </svg>
-          <span>Home</span>
+          <span>Sectors</span>
+        </button>
+
+        <button id="schoolsNavBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700/90 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+          <span>Schools</span>
+        </button>
+
+        <button id="myPlanNavBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700/90 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span>My Plan</span>
+          <span id="navPlanCountBadge" class="px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-bold">0</span>
         </button>
 
         <button id="sourcesBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700/90 text-xs sm:text-sm font-semibold transition cursor-pointer">
           <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
           </svg>
-          <span>Sources</span>
+          <span class="hidden md:inline">Sources</span>
         </button>
 
         <button id="reloadDataBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
@@ -192,6 +208,61 @@
         <button id="emptyRetryBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
           Retry Load
         </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MY PLAN SUMMARY TILE (VISIBLE ON SECTORS & SCHOOLS VIEWS) -->
+    <!-- ========================================================= -->
+    <section id="myPlanBannerTile" class="hidden bg-white rounded-2xl border border-amber-200/90 shadow-xs hover:shadow-md hover:border-amber-400 transition overflow-hidden">
+      <div class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gradient-to-r from-amber-50/70 via-white to-white">
+        <div class="flex items-start gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">My Plan &mdash; Prospective Careers</h2>
+              <span id="planTileCountPill" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">0 saved</span>
+            </div>
+            <p id="planTileSubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Click <strong>+ My Plan</strong> on any occupation in Sectors or Schools to build your shortlist and compare all 5 KPIs.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="openMyPlanFromTileBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Open My Plan &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact 5-KPI Strip for Prospective Careers (shown whenever >= 1 saved) -->
+      <div id="planTileKpiStrip" class="hidden border-t border-amber-100 bg-slate-50/70 px-4 sm:px-5 py-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Prospective Careers</div>
+          <div id="planTileKpiPositions" class="text-base font-extrabold text-slate-900 mt-0.5">0</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sectors</div>
+          <div id="planTileKpiSectors" class="text-base font-extrabold text-slate-900 mt-0.5">0</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Career Pathways</div>
+          <div id="planTileKpiCareers" class="text-base font-extrabold text-slate-900 mt-0.5">0</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Avg. Salary</div>
+          <div id="planTileKpiAvgSalary" class="text-base font-extrabold text-emerald-700 mt-0.5">N/A</div>
+          <div id="planTileKpiAvgWage" class="text-[11px] text-slate-500">Avg. wage: N/A</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Median Salary</div>
+          <div id="planTileKpiMedianSalary" class="text-base font-extrabold text-sky-700 mt-0.5">N/A</div>
+          <div id="planTileKpiMedianWage" class="text-[11px] text-slate-500">Median wage: N/A</div>
+        </div>
       </div>
     </section>
 
@@ -351,6 +422,203 @@
         </button>
       </div>
     </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: EDUCATION-FIRST — SCHOOLS DIRECTORY (LEVEL 1)     -->
+    <!-- ========================================================= -->
+    <section id="schoolsView" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Browse by Institution</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Explore Alberta &amp; partner institutions organized by location and separated into Degree-Granting vs. Diploma or Less.
+            </p>
+          </div>
+          <span id="schoolCountText" class="text-xs font-semibold text-slate-500 shrink-0"></span>
+        </div>
+
+        <!-- Search + Location Filter + Institution Type Toggle + Group Toggle -->
+        <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+          <div class="relative flex-grow">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="schoolSearchInput" type="text" placeholder="Search institutions, cities, programs, or attached occupations..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          </div>
+
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+            <select id="schoolLocationFilter" aria-label="Filter institutions by location" class="w-full sm:w-52 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 cursor-pointer">
+              <option value="ALL">All Locations</option>
+            </select>
+
+            <button id="resetSchoolFiltersBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition shrink-0 cursor-pointer">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Institution Type Pills & Organization Mode -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2" id="schoolTypePills">
+            <button type="button" data-school-type="ALL" class="school-type-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">
+              All Institutions
+            </button>
+            <button type="button" data-school-type="degree" class="school-type-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">
+              Degree-Granting
+            </button>
+            <button type="button" data-school-type="diploma" class="school-type-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">
+              Diploma or Less
+            </button>
+          </div>
+
+          <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-semibold">
+            <button type="button" data-school-org="location" class="school-org-btn px-3 py-1 rounded-lg transition cursor-pointer">Organized by Location</button>
+            <button type="button" data-school-org="az" class="school-org-btn px-3 py-1 rounded-lg transition cursor-pointer">A&ndash;Z</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schools Directory Container (Degree-Granting + Diploma or Less sections) -->
+      <div id="schoolsDirectoryContainer" class="space-y-8"></div>
+
+      <!-- Empty Schools State -->
+      <div id="schoolsEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+        <p class="text-slate-800 font-bold text-base">No matching institutions found</p>
+        <button id="emptySchoolsResetBtn" type="button" class="mt-3 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer">
+          Reset School Filters
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: SCHOOL DETAIL — PROGRAMS & ATTACHED POSITIONS     -->
+    <!-- ========================================================= -->
+    <section id="schoolDetailView" class="hidden space-y-5">
+      <!-- Breadcrumb & Back Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-sm font-semibold min-w-0">
+          <button id="breadcrumbSchoolsBtn" type="button" class="inline-flex items-center gap-1.5 text-brand-600 hover:text-brand-700 hover:underline cursor-pointer shrink-0">
+            Schools
+          </button>
+          <span class="text-slate-400">/</span>
+          <span id="breadcrumbSchoolName" class="text-slate-900 font-extrabold truncate"></span>
+          <span id="schoolDetailTypeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0"></span>
+          <span id="schoolDetailLocationBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 shrink-0"></span>
+        </nav>
+
+        <button id="backSchoolsBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition shrink-0 cursor-pointer">
+          &larr; All Schools
+        </button>
+      </div>
+
+      <!-- School Program Filters & Sort Controls -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+          <div class="relative flex-grow">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="schoolProgramSearchInput" type="text" placeholder="Filter programs or attached occupations at this school..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          </div>
+
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+            <select id="schoolCareerFilter" aria-label="Filter programs by career" class="w-full sm:w-56 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 cursor-pointer">
+              <option value="ALL">All Careers</option>
+            </select>
+
+            <select id="schoolDurationFilter" aria-label="Filter programs by duration" class="w-full sm:w-56 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 cursor-pointer">
+              <option value="ALL">All Program Durations</option>
+            </select>
+
+            <button id="resetSchoolProgramFiltersBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition shrink-0 cursor-pointer">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Sort / Group Mode Toggle: By Career | By Program Duration | A-Z -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sort &amp; Group Programs:</span>
+            <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-semibold">
+              <button type="button" data-prog-sort="career" class="school-prog-sort-btn px-3 py-1 rounded-lg transition cursor-pointer">By Career</button>
+              <button type="button" data-prog-sort="duration" class="school-prog-sort-btn px-3 py-1 rounded-lg transition cursor-pointer">By Program Duration</button>
+              <button type="button" data-prog-sort="az" class="school-prog-sort-btn px-3 py-1 rounded-lg transition cursor-pointer">A&ndash;Z</button>
+            </div>
+          </div>
+          <span id="schoolProgramsCountText" class="text-xs font-semibold text-slate-500"></span>
+        </div>
+      </div>
+
+      <!-- School Programs List -->
+      <div id="schoolProgramsContainer" class="space-y-6"></div>
+
+      <!-- Empty School Programs State -->
+      <div id="schoolProgramsEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
+        <p class="text-slate-800 font-bold text-base">No programs match your active filters</p>
+        <button id="emptySchoolProgramsResetBtn" type="button" class="mt-3 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer">
+          Reset Program Filters
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 5: MY PLAN — PROSPECTIVE CAREERS                     -->
+    <!-- ========================================================= -->
+    <section id="myPlanView" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-xl font-extrabold text-slate-900">My Plan &mdash; Prospective Careers</h2>
+            <span id="myPlanViewCountPill" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">0 saved</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            The 5 KPI tiles above update automatically from your Prospective Careers list. Click any card for full details, program links, and live job boards.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="exportMyPlanBtn" type="button" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Export CSV
+          </button>
+          <button id="clearMyPlanBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Clear Plan
+          </button>
+          <button id="myPlanBackSectorsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            &larr; Sectors
+          </button>
+          <button id="myPlanBackSchoolsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            &larr; Schools
+          </button>
+        </div>
+      </div>
+
+      <!-- Prospective Careers Grid -->
+      <div id="myPlanGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+      <!-- Empty My Plan State -->
+      <div id="myPlanEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900">Your Prospective Careers list is empty</h3>
+        <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+          Browse by <strong>Sectors</strong> or <strong>Schools</strong> and click <strong>+ My Plan</strong> on any occupation to save it here and compare salaries, wages, and pathways.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <button id="emptyPlanGoSectorsBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer">
+            Browse Sectors
+          </button>
+          <button id="emptyPlanGoSchoolsBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer">
+            Browse Schools
+          </button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- FOOTER -->
@@ -373,12 +641,17 @@
             <div id="modalBreadcrumb" class="text-xs font-semibold text-brand-200 mb-1.5 break-words"></div>
             <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold text-white leading-tight"></h2>
           </div>
-          <button id="closeDetailModalBtn" type="button" aria-label="Close position details" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0 cursor-pointer">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="modalPlanToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">
+              + My Plan
+            </button>
+            <button id="closeDetailModalBtn" type="button" aria-label="Close position details" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0 cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <!-- Modal Body -->
@@ -1817,7 +2090,7 @@
         // Exclude aesthetics/beauty "Master of Aesthetics/Esthetics" diplomas
         if (/master\s+of\s+(aesthetics|esthetics)/i.test(full)) return false;
         if (lv === 'bachelor' || lv === 'master' || lv === 'doctorate') return true;
-        if (/bachelor|master of|doctor of|juris doctor|ph\.?d/i.test(full)) return true;
+        if (/\bbachelor\b|\bmaster of\b|\bdoctor of\b|\bjuris doctor\b|\bph\.?d\b/i.test(full)) return true;
         return false;
       }
 
@@ -1837,7 +2110,7 @@
               map.set(inst, {
                 name: inst,
                 location: p.location || 'Other Alberta',
-                isDegreeGranting: /university/i.test(inst),
+                isDegreeGranting: /\buniversity\b/i.test(inst),
                 programsMap: new Map(),
                 positionsMap: new Map(),
                 careersSet: new Set(),
@@ -2845,8 +3118,7 @@
             p.salaryDisplay, p.wageDisplay, p.outlook, p.strength
           ].map(csvEscape).join(','))
         ];
-        const blob = new Blob(['﻿' + rows.join('
-')], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
